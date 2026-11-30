@@ -20,7 +20,6 @@ import org.presentacion.mvc.ControladorJuego;
  * @author Equipo 1
  */
 public class PanelTablero extends JPanel {
-    private static final int[] CASILLAS_SEGURAS_ALA = {39, 29, 34, 42, 26};
     private final Color COLOR_MARCO = new Color(0x7A5230);
     private final boolean MOSTRAR_NUMEROS = true;
     
@@ -29,9 +28,12 @@ public class PanelTablero extends JPanel {
     private final int casillasSegurasPorAla;
     private final int numeroSalidaDado;
 
+    private int numeroJugadores = 4;
     private List<FichaVista> fichas;
     private ControladorJuego controlador;
     private int idJugadorHumano = 1;
+    private boolean juegoTerminado;
+    private boolean accionesHabilitadas;
     private double offsetX = 0;
     private double offsetY = 0;
 
@@ -53,9 +55,32 @@ public class PanelTablero extends JPanel {
         this.controlador = controlador;
     }
 
+    public void setJuegoTerminado(boolean juegoTerminado) {
+        this.juegoTerminado = juegoTerminado;
+    }
+
+    public void setIdJugadorHumano(int idJugadorHumano) {
+        this.idJugadorHumano = idJugadorHumano;
+    }
+
+    public void setAccionesHabilitadas(boolean accionesHabilitadas) {
+        this.accionesHabilitadas = accionesHabilitadas;
+    }
+
+    public void setNumeroJugadores(int numeroJugadores) {
+        if (numeroJugadores < 2 || numeroJugadores > coloresJugadores.length) {
+            throw new IllegalArgumentException("La cantidad de jugadores debe estar entre 2 y 4.");
+        }
+        if (this.numeroJugadores != numeroJugadores) {
+            this.numeroJugadores = numeroJugadores;
+            inicializarFichas();
+            repaint();
+        }
+    }
+
     private void inicializarFichas() {
         fichas.clear();
-        for (int i = 0; i < coloresJugadores.length; i++) {
+        for (int i = 0; i < numeroJugadores; i++) {
             int idJugador = i + 1;
             int baseFichaId = idJugador * 10; 
             for (int f = 1; f <= fichasPorJugador; f++) {
@@ -70,7 +95,7 @@ public class PanelTablero extends JPanel {
         addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
-                if (controlador == null) return;
+                if (controlador == null || juegoTerminado || !accionesHabilitadas) return;
                 double mx = e.getX() - offsetX;
                 double my = e.getY() - offsetY;
                 FichaVista elegida = null;
@@ -88,7 +113,7 @@ public class PanelTablero extends JPanel {
                 if (elegida != null) {
                     try {
                         int id = elegida.getIdFicha();
-                        controlador.seleccionarFicha(idJugadorHumano, id);
+                        controlador.seleccionarFicha(id);
                     } catch (Exception ex) {
                         System.out.println("Jugada no válida: " + ex.getMessage());
                     }
@@ -107,22 +132,8 @@ public class PanelTablero extends JPanel {
         repaint();
     }
 
-    /**
-     * Numera las casillas como en el tablero de referencia: "base" es el número de la
-     * casilla en el ala superior (26..42) y cada ala girada resta 17, de modo que los
-     * números crecen en sentido antihorario.
-     */
     private int numeroCasilla(int base, int k) {
-        return Math.floorMod(base - 1 - 17 * k, 68) + 1;
-    }
-
-    private boolean esCasillaSegura(int base) {
-        for (int i = 0; i < casillasSegurasPorAla; i++) {
-            if (CASILLAS_SEGURAS_ALA[i] == base) {
-                return true;
-            }
-        }
-        return false;
+        return Math.floorMod(39 - base + 17 * k, 68) + 1;
     }
 
     @Override
@@ -186,37 +197,39 @@ public class PanelTablero extends JPanel {
 
                 double angulo = Math.toRadians((360.0 / totalEnCasa) * orden - 90);
                 f.setPosicion(cx + Math.cos(angulo) * radioDistribucion, cy + Math.sin(angulo) * radioDistribucion);
-            } else if (pos <= 68) {
-                Point2D coord = calcularCoordenadaCasilla(pos, S, tamCasa, c);
-                f.setPosicion(coord.getX(), coord.getY());
-            } else {
-                Point2D coord = calcularCoordenadaPasillo(f.getIdJugador() - 1, pos - 68, S, tamCasa, c);
-                f.setPosicion(coord.getX(), coord.getY());
+            } else { 
+                Point2D coord = calcularCoordenadaCasilla(pos, f.getIdJugador(), S, tamCasa, c);
+                if (coord != null) {
+                    f.setPosicion(coord.getX(), coord.getY());
+                }
             }
         }
         separarFichasSuperpuestas(c);
     }
 
     private void separarFichasSuperpuestas(double c) {
-        // Las casillas del pasillo y la meta (69..76) son propias de cada jugador.
-        Map<Integer, List<FichaVista>> porCasilla = new LinkedHashMap<>();
+        Map<Long, List<FichaVista>> porCasilla = new LinkedHashMap<>();
         for (FichaVista f : fichas) {
-            int pos = f.getCasillaActual();
-            if (pos > 0) {
-                int clave = pos <= 68 ? pos : pos * 10 + f.getIdJugador();
+            if (f.getCasillaActual() > 0) {
+                int posicion = f.getCasillaActual();
+                long clave = posicion > 68 && posicion < 76
+                        ? ((long) f.getIdJugador() << 32) | posicion
+                        : posicion;
                 porCasilla.computeIfAbsent(clave, k -> new ArrayList<>()).add(f);
             }
         }
 
-        double largoCasilla = c / 3.0;
+        double largoCasilla = c / 3.0; 
 
-        for (Map.Entry<Integer, List<FichaVista>> entrada : porCasilla.entrySet()) {
+        for (Map.Entry<Long, List<FichaVista>> entrada : porCasilla.entrySet()) {
             List<FichaVista> grupo = entrada.getValue();
             int n = grupo.size();
             if (n < 2) continue;
-            int pos = grupo.get(0).getCasillaActual();
-            int brazo = pos <= 68 ? brazoDeCasilla(pos) : grupo.get(0).getIdJugador() - 1;
-            boolean horizontal = (brazo % 2 == 0);
+            FichaVista primera = grupo.get(0);
+            int posicion = primera.getCasillaActual();
+            boolean horizontal = posicion > 68 && posicion < 76
+                    ? (primera.getIdJugador() % 2 == 0)
+                    : (brazoDeCasilla(posicion) % 2 == 0);
 
             double radio = Math.min(grupo.get(0).getRadio() * 0.85, (largoCasilla * 0.9) / (2.0 * n));
             double paso = radio * 2;
@@ -260,9 +273,25 @@ public class PanelTablero extends JPanel {
         return lista;
     }
 
-    private Point2D calcularCoordenadaCasilla(int casilla, double S, double a, double c) {
+    private Point2D calcularCoordenadaCasilla(int casilla, int idJugador, double S, double a, double c) {
         double cw = c / 3.0;
         double ch = a / 8.0;
+        double cx = S / 2.0;
+        double cy = S / 2.0;
+
+        if (casilla >= 69 && casilla < 76) {
+            int k = Math.floorMod(idJugador - 1, 4);
+            int fila = 76 - casilla;
+            double localX = a + cw + cw / 2.0;
+            double localY = fila * ch + ch / 2.0;
+            double rad = k * Math.PI / 2.0;
+            double rx = cx + (localX - cx) * Math.cos(rad) - (localY - cy) * Math.sin(rad);
+            double ry = cy + (localX - cx) * Math.sin(rad) + (localY - cy) * Math.cos(rad);
+            return new Point2D.Double(rx, ry);
+        }
+        if (casilla == 76) {
+            return new Point2D.Double(cx, cy);
+        }
 
         for (int k = 0; k < 4; k++) {
             for (int r = 0; r < 8; r++) {
@@ -277,36 +306,17 @@ public class PanelTablero extends JPanel {
                     if (numCasilla == casilla) {
                         double localX = a + j * cw + cw / 2.0;
                         double localY = r * ch + ch / 2.0;
-                        return rotarDesdeAlaSuperior(localX, localY, k, S);
+                        double rad = k * Math.PI / 2.0;
+
+                        double rx = cx + (localX - cx) * Math.cos(rad) - (localY - cy) * Math.sin(rad);
+                        double ry = cy + (localX - cx) * Math.sin(rad) + (localY - cy) * Math.cos(rad);
+
+                        return new Point2D.Double(rx, ry);
                     }
                 }
             }
         }
-        return new Point2D.Double(S / 2.0, S / 2.0);
-    }
-
-    /**
-     * Coordenada de una casilla del pasillo final (1..7, columna central del ala del
-     * jugador) o de la meta (8, dentro del triángulo de su color).
-     */
-    private Point2D calcularCoordenadaPasillo(int k, int casillaPasillo, double S, double a, double c) {
-        double cw = c / 3.0;
-        double ch = a / 8.0;
-        if (casillaPasillo <= 7) {
-            return rotarDesdeAlaSuperior(a + cw + cw / 2.0, casillaPasillo * ch + ch / 2.0, k, S);
-        }
-        return rotarDesdeAlaSuperior(S / 2.0, a + c / 6.0, k, S);
-    }
-
-    private Point2D rotarDesdeAlaSuperior(double localX, double localY, int k, double S) {
-        double cx = S / 2.0;
-        double cy = S / 2.0;
-        double rad = k * Math.PI / 2.0;
-
-        double rx = cx + (localX - cx) * Math.cos(rad) - (localY - cy) * Math.sin(rad);
-        double ry = cy + (localX - cx) * Math.sin(rad) + (localY - cy) * Math.cos(rad);
-
-        return new Point2D.Double(rx, ry);
+        return new Point2D.Double(S / 2.0, S / 2.0); 
     }
 
     private void dibujarBrazo(Graphics2D g, int k, double S, double a, double c) {
@@ -321,13 +331,15 @@ public class PanelTablero extends JPanel {
                 double x = a + j * cw;
                 double y = r * ch;
  
-                int base = (j == 0) ? 35 + r : (j == 1 ? 34 : 33 - r);
                 boolean carril = (j == 1 && r >= 1);
-                boolean salida = (j == 0 && r == 4);
-                boolean esSeguraConfigurada = !carril && esCasillaSegura(base);
+                int base = (j == 0) ? 35 + r : (j == 1 ? 34 : 33 - r);
+                int numero = numeroCasilla(base, k);
+                int idJugadorSalida = jugadorDeSalidaEn(numero);
+                boolean salida = idJugadorSalida != -1;
+                boolean esSeguraConfigurada = (j == 0 && r >= (8 - casillasSegurasPorAla));
 
                 if (carril || salida) {
-                    g.setColor(color);
+                    g.setColor(salida ? coloresJugadores[idJugadorSalida] : color);
                 } else if (esSeguraConfigurada) {
                     g.setColor(new Color(210, 210, 210));
                 } else {
@@ -340,13 +352,23 @@ public class PanelTablero extends JPanel {
                 g.draw(new Rectangle2D.Double(x, y, cw, ch));
  
                 if (salida) {
-                    dibujarNumero(g, "S:" + numeroSalidaDado, x + cw / 2, y + ch / 2, k, fuente);
+                    dibujarNumero(g, "S:" + numeroSalidaDado, x + cw / 2, y + ch / 2,
+                            k, fuente);
                 } else if (MOSTRAR_NUMEROS && !carril) {
-                    int numero = numeroCasilla(base, k);
                     dibujarNumero(g, String.valueOf(numero), x + cw / 2, y + ch / 2, k, fuente);
                 }
             }
         }
+    }
+
+    private int jugadorDeSalidaEn(int casilla) {
+        int casillasPorJugador = 68 / numeroJugadores;
+        for (int i = 0; i < numeroJugadores; i++) {
+            if (casilla == i * casillasPorJugador + 1) {
+                return i;
+            }
+        }
+        return -1;
     }
 
     private void dibujarNumero(Graphics2D g, String txt, double cx, double cy, int k, Font f) {

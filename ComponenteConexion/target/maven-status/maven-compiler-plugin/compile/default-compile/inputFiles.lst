@@ -1,10 +1,11 @@
-C:\Users\lagar\OneDrive\Documentos\NetBeansProjects\ComponenteConexion\src\main\java\org\comunes\ContextoConexion.java
-C:\Users\lagar\OneDrive\Documentos\NetBeansProjects\ComponenteConexion\src\main\java\org\comunes\Observer.java
-C:\Users\lagar\OneDrive\Documentos\NetBeansProjects\ComponenteConexion\src\main\java\org\comunes\Subject.java
-C:\Users\lagar\OneDrive\Documentos\NetBeansProjects\ComponenteConexion\src\main\java\org\entrada\IReceptorExterno.java
-C:\Users\lagar\OneDrive\Documentos\NetBeansProjects\ComponenteConexion\src\main\java\org\entrada\Receptor.java
-C:\Users\lagar\OneDrive\Documentos\NetBeansProjects\ComponenteConexion\src\main\java\org\entrada\ServidorTCP.java
-C:\Users\lagar\OneDrive\Documentos\NetBeansProjects\ComponenteConexion\src\main\java\org\salida\ClienteTCP.java
-C:\Users\lagar\OneDrive\Documentos\NetBeansProjects\ComponenteConexion\src\main\java\org\salida\Dispatcher.java
-C:\Users\lagar\OneDrive\Documentos\NetBeansProjects\ComponenteConexion\src\main\java\org\salida\DispatcherFactory.java
-C:\Users\lagar\OneDrive\Documentos\NetBeansProjects\ComponenteConexion\src\main\java\org\salida\IDispatcher.java
+C:\Users\dario\Documents\Proyecto Arquitectura\Proyecto_Parchis_Arquitectura--main\ComponenteConexion\src\main\java\org\comunes\ContextoConexion.java
+C:\Users\dario\Documents\Proyecto Arquitectura\Proyecto_Parchis_Arquitectura--main\ComponenteConexion\src\main\java\org\comunes\Observer.java
+C:\Users\dario\Documents\Proyecto Arquitectura\Proyecto_Parchis_Arquitectura--main\ComponenteConexion\src\main\java\org\comunes\Subject.java
+C:\Users\dario\Documents\Proyecto Arquitectura\Proyecto_Parchis_Arquitectura--main\ComponenteConexion\src\main\java\org\entrada\IReceptorExterno.java
+C:\Users\dario\Documents\Proyecto Arquitectura\Proyecto_Parchis_Arquitectura--main\ComponenteConexion\src\main\java\org\entrada\Receptor.java
+C:\Users\dario\Documents\Proyecto Arquitectura\Proyecto_Parchis_Arquitectura--main\ComponenteConexion\src\main\java\org\entrada\ServidorTCP.java
+C:\Users\dario\Documents\Proyecto Arquitectura\Proyecto_Parchis_Arquitectura--main\ComponenteConexion\src\main\java\org\salida\ClienteTCP.java
+C:\Users\dario\Documents\Proyecto Arquitectura\Proyecto_Parchis_Arquitectura--main\ComponenteConexion\src\main\java\org\salida\ConexionClienteTCP.java
+C:\Users\dario\Documents\Proyecto Arquitectura\Proyecto_Parchis_Arquitectura--main\ComponenteConexion\src\main\java\org\salida\Dispatcher.java
+C:\Users\dario\Documents\Proyecto Arquitectura\Proyecto_Parchis_Arquitectura--main\ComponenteConexion\src\main\java\org\salida\DispatcherFactory.java
+C:\Users\dario\Documents\Proyecto Arquitectura\Proyecto_Parchis_Arquitectura--main\ComponenteConexion\src\main\java\org\salida\IDispatcher.java

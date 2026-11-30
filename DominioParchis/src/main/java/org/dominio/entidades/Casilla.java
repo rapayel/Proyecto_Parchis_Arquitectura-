@@ -41,8 +41,8 @@ public class Casilla {
         return !fichas.isEmpty();
     }
 
-    public boolean estaLlena() {
-        return fichas.size() >= 2;
+    public boolean tieneEspacio() {
+        return fichas.size() < 2;
     }
 
     public boolean tieneFichaRival(Jugador jugador) {

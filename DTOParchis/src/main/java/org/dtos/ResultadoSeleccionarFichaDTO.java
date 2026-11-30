@@ -4,22 +4,31 @@
  */
 package org.dtos;
 
-import java.io.Serializable;
-import java.util.List;
-
 /**
- *
+ * 
  * @author Equipo 1
  */
-public class ResultadoSeleccionarFichaDTO implements Serializable{
+public class ResultadoSeleccionarFichaDTO implements IDTO {
     private static final long serialVersionUID = 1L;
     private int idJugador;
     private int idFicha;
     private int posicionFicha;
     private boolean capturo;
+    private int idJugadorFichaCapturada;
+    private int idFichaCapturada;
     private boolean llegoAMeta;
     private boolean cambioTurno;
-    private List<FichaDTO> fichas;
+    private boolean ganador;
+
+    public ResultadoSeleccionarFichaDTO(
+            int idJugador,
+            int idFicha,
+            int posicionFicha,
+            boolean capturo,
+            boolean llegoAMeta,
+            boolean cambioTurno) {
+        this(idJugador, idFicha, posicionFicha, capturo, -1, -1, llegoAMeta, cambioTurno, false);
+    }
 
     public ResultadoSeleccionarFichaDTO(
             int idJugador,
@@ -28,15 +37,30 @@ public class ResultadoSeleccionarFichaDTO implements Serializable{
             boolean capturo,
             boolean llegoAMeta,
             boolean cambioTurno,
-            List<FichaDTO> fichas) {
+            boolean ganador) {
+        this(idJugador, idFicha, posicionFicha, capturo, -1, -1, llegoAMeta, cambioTurno, ganador);
+    }
+
+    public ResultadoSeleccionarFichaDTO(
+            int idJugador,
+            int idFicha,
+            int posicionFicha,
+            boolean capturo,
+            int idJugadorFichaCapturada,
+            int idFichaCapturada,
+            boolean llegoAMeta,
+            boolean cambioTurno,
+            boolean ganador) {
 
         this.idJugador = idJugador;
         this.idFicha = idFicha;
         this.posicionFicha = posicionFicha;
         this.capturo = capturo;
+        this.idJugadorFichaCapturada = idJugadorFichaCapturada;
+        this.idFichaCapturada = idFichaCapturada;
         this.llegoAMeta = llegoAMeta;
         this.cambioTurno = cambioTurno;
-        this.fichas = fichas;
+        this.ganador = ganador;
     }
 
     public int getIdJugador() {
@@ -55,6 +79,14 @@ public class ResultadoSeleccionarFichaDTO implements Serializable{
         return capturo;
     }
 
+    public int getIdJugadorFichaCapturada() {
+        return idJugadorFichaCapturada;
+    }
+
+    public int getIdFichaCapturada() {
+        return idFichaCapturada;
+    }
+
     public boolean isLlegoAMeta() {
         return llegoAMeta;
     }
@@ -63,7 +95,7 @@ public class ResultadoSeleccionarFichaDTO implements Serializable{
         return cambioTurno;
     }
 
-    public List<FichaDTO> getFichas() {
-        return fichas;
+    public boolean isGanador() {
+        return ganador;
     }
 }

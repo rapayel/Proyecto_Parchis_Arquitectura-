@@ -12,8 +12,8 @@ import java.io.IOException;
 import javax.imageio.ImageIO;
 import javax.swing.BorderFactory;
 import javax.swing.JFrame;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-import org.dtos.FichaDTO;
 import org.presentacion.interfaces.IModeloLectura;
 import org.presentacion.interfaces.Observador;
 import org.presentacion.mvc.paneles.PanelControles;
@@ -29,7 +29,9 @@ public class FrmTableroJuego extends JFrame implements Observador {
     private PanelTablero panelTablero;
     private PanelControles panelControles;
     private PanelJugador[] panelesJugadores;
-    private final int idJugadorHumano = 1;
+    private int idJugadorHumano = -1;
+    private boolean mensajeGanadorMostrado;
+    private long versionMensajeErrorMostrada;
 
     public FrmTableroJuego(
             ControladorJuego controlador, 
@@ -44,11 +46,12 @@ public class FrmTableroJuego extends JFrame implements Observador {
         this.panelesJugadores = panelesJugadores;
 
         this.panelTablero.setControlador(controlador);
-        this.panelControles.setIdJugadorPropietario(idJugadorHumano);
+        // Los avisos que ya se mostraron al unirse a la partida no se repiten aquí.
+        this.versionMensajeErrorMostrada = modelo.getVersionMensajeError();
 
         modelo.registrarObservador(this);
 
-        this.setTitle("Juego de Parchís - Jugador 1");
+        this.setTitle("Juego de Parchís");
         
         PanelFondo panelPrincipal = new PanelFondo("/fondoparchis.png");
         panelPrincipal.setLayout(new BorderLayout(5, 5));
@@ -83,6 +86,17 @@ public class FrmTableroJuego extends JFrame implements Observador {
     }
 
     private void actualizarVistaPrivado(IModeloLectura modelo) {
+        if (modelo.getIdJugadorLocal() > 0) {
+            idJugadorHumano = modelo.getIdJugadorLocal();
+            panelTablero.setIdJugadorHumano(idJugadorHumano);
+            setTitle("Juego de Parchís - Jugador " + idJugadorHumano);
+        }
+        if (modelo.getNumeroJugadores() > 0) {
+            panelTablero.setNumeroJugadores(modelo.getNumeroJugadores());
+            for (int i = 0; i < panelesJugadores.length; i++) {
+                panelesJugadores[i].setVisible(i < modelo.getNumeroJugadores());
+            }
+        }
         int turnoActual = modelo.getIdJugadorTurnoActual();
 
         for (PanelJugador pj : panelesJugadores) {
@@ -94,12 +108,55 @@ public class FrmTableroJuego extends JFrame implements Observador {
             panelControles.setCaraDado(valorDado);
         }
         
-        boolean esTurnoJugadorHumano = (turnoActual == idJugadorHumano);
-        boolean puedeLanzar = esTurnoJugadorHumano && !modelo.isDadoLanzadoEnTurno();
+        boolean esTurnoJugadorHumano = idJugadorHumano > 0 && turnoActual == idJugadorHumano;
+        boolean puedeLanzar = esTurnoJugadorHumano
+                && !modelo.isDadoLanzadoEnTurno()
+                && !modelo.isSolicitudPendiente()
+                && modelo.isPartidaIniciada()
+                && modelo.isConexionActiva()
+                && !modelo.isJuegoTerminado();
         panelControles.setHabilitarBotonLanzar(puedeLanzar);
+        panelControles.setEstado(modelo.getMensajeEstado());
+        panelTablero.setAccionesHabilitadas(
+                esTurnoJugadorHumano
+                && modelo.isDadoLanzadoEnTurno()
+                && !modelo.isSolicitudPendiente()
+                && modelo.isConexionActiva()
+                && !modelo.isJuegoTerminado());
 
-        for (FichaDTO ficha : modelo.getFichas()) {
-            panelTablero.moverFicha(ficha.getIdJugador(), ficha.getIdFicha(), ficha.getPosicion());
+        int idFichaRegresada = modelo.getIdFichaRegresada();
+        if (idFichaRegresada != -1) {
+            panelTablero.moverFicha(modelo.getIdJugadorUltimaJugada(), idFichaRegresada, -1);
+        }
+        int idFichaCapturada = modelo.getIdFichaCapturada();
+        if (idFichaCapturada != -1) {
+            panelTablero.moverFicha(modelo.getIdJugadorFichaCapturada(), idFichaCapturada, -1);
+        }
+        if (modelo.getIdFichaSeleccionada() != -1) {
+            panelTablero.moverFicha(
+                modelo.getIdJugadorUltimaJugada(),
+                modelo.getIdFichaSeleccionada(),
+                modelo.getPosicionFicha()
+            );
+        }
+        panelTablero.setJuegoTerminado(modelo.isJuegoTerminado());
+        if (modelo.isJuegoTerminado() && !mensajeGanadorMostrado) {
+            mensajeGanadorMostrado = true;
+            JOptionPane.showMessageDialog(
+                    this,
+                    "¡El jugador " + modelo.getIdJugadorGanador() + " ganó la partida!",
+                    "Fin de la partida",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+        }
+        if (modelo.getVersionMensajeError() > versionMensajeErrorMostrada) {
+            versionMensajeErrorMostrada = modelo.getVersionMensajeError();
+            JOptionPane.showMessageDialog(
+                    this,
+                    modelo.getMensajeError(),
+                    "Aviso",
+                    JOptionPane.WARNING_MESSAGE
+            );
         }
         panelTablero.repaint();
     }

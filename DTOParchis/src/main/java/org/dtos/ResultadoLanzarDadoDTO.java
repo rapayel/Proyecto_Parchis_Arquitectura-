@@ -4,21 +4,27 @@
  */
 package org.dtos;
 
-import java.io.Serializable;
-import java.util.List;
-
 /**
- *
+ * 
  * @author Equipo 1
  */
-public class ResultadoLanzarDadoDTO implements Serializable{
+public class ResultadoLanzarDadoDTO implements IDTO {
     private static final long serialVersionUID = 1L;
     private int idJugador;
     private int resultadoDado;
     private boolean puedeVolverATirar;
     private boolean puedeSacarFicha;
     private boolean tieneMovimientoValido;
-    private List<FichaDTO> fichas;
+    private int idFichaRegresada;
+
+    public ResultadoLanzarDadoDTO(
+            int idJugador,
+            int resultadoDado,
+            boolean puedeVolverATirar,
+            boolean puedeSacarFicha,
+            boolean tieneMovimientoValido) {
+        this(idJugador, resultadoDado, puedeVolverATirar, puedeSacarFicha, tieneMovimientoValido, -1);
+    }
 
     public ResultadoLanzarDadoDTO(
             int idJugador,
@@ -26,14 +32,14 @@ public class ResultadoLanzarDadoDTO implements Serializable{
             boolean puedeVolverATirar,
             boolean puedeSacarFicha,
             boolean tieneMovimientoValido,
-            List<FichaDTO> fichas) {
+            int idFichaRegresada) {
 
         this.idJugador = idJugador;
         this.resultadoDado = resultadoDado;
         this.puedeVolverATirar = puedeVolverATirar;
         this.puedeSacarFicha = puedeSacarFicha;
         this.tieneMovimientoValido = tieneMovimientoValido;
-        this.fichas = fichas;
+        this.idFichaRegresada = idFichaRegresada;
     }
 
     public int getIdJugador() {
@@ -56,7 +62,7 @@ public class ResultadoLanzarDadoDTO implements Serializable{
         return tieneMovimientoValido;
     }
 
-    public List<FichaDTO> getFichas() {
-        return fichas;
+    public int getIdFichaRegresada() {
+        return idFichaRegresada;
     }
 }

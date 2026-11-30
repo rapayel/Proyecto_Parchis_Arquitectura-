@@ -1,4 +1,10 @@
 org\dtos\ResultadoLanzarDadoDTO.class
+org\dtos\AsignacionJugadorDTO.class
+org\dtos\DatosPartidaDTO.class
+org\dtos\JugadorSalaDTO.class
+org\dtos\LanzarDadoDTO.class
+org\dtos\ErrorJuegoDTO.class
 org\dtos\SeleccionarFichaDTO.class
 org\dtos\ResultadoSeleccionarFichaDTO.class
-org\dtos\LanzarDadoDTO.class
+org\dtos\SolicitudUnirseDTO.class
+org\dtos\IDTO.class

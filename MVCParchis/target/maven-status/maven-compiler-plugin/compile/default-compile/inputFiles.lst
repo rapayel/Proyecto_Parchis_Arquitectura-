@@ -1,11 +1,22 @@
-C:\Users\lagar\OneDrive\Documentos\GitHub\Proyecto_Parchis_Arquitectura-\MVCParchis\src\main\java\org\presentacion\interfaces\IModeloJuego.java
-C:\Users\lagar\OneDrive\Documentos\GitHub\Proyecto_Parchis_Arquitectura-\MVCParchis\src\main\java\org\presentacion\interfaces\IModeloLectura.java
-C:\Users\lagar\OneDrive\Documentos\GitHub\Proyecto_Parchis_Arquitectura-\MVCParchis\src\main\java\org\presentacion\interfaces\Observador.java
-C:\Users\lagar\OneDrive\Documentos\GitHub\Proyecto_Parchis_Arquitectura-\MVCParchis\src\main\java\org\presentacion\mvc\ControladorJuego.java
-C:\Users\lagar\OneDrive\Documentos\GitHub\Proyecto_Parchis_Arquitectura-\MVCParchis\src\main\java\org\presentacion\mvc\FrmTableroJuego.java
-C:\Users\lagar\OneDrive\Documentos\GitHub\Proyecto_Parchis_Arquitectura-\MVCParchis\src\main\java\org\presentacion\mvc\MainJuego.java
-C:\Users\lagar\OneDrive\Documentos\GitHub\Proyecto_Parchis_Arquitectura-\MVCParchis\src\main\java\org\presentacion\mvc\ModeloJuego.java
-C:\Users\lagar\OneDrive\Documentos\GitHub\Proyecto_Parchis_Arquitectura-\MVCParchis\src\main\java\org\presentacion\mvc\paneles\FichaVista.java
-C:\Users\lagar\OneDrive\Documentos\GitHub\Proyecto_Parchis_Arquitectura-\MVCParchis\src\main\java\org\presentacion\mvc\paneles\PanelControles.java
-C:\Users\lagar\OneDrive\Documentos\GitHub\Proyecto_Parchis_Arquitectura-\MVCParchis\src\main\java\org\presentacion\mvc\paneles\PanelJugador.java
-C:\Users\lagar\OneDrive\Documentos\GitHub\Proyecto_Parchis_Arquitectura-\MVCParchis\src\main\java\org\presentacion\mvc\paneles\PanelTablero.java
+C:\Users\dario\Documents\Proyecto Arquitectura\Proyecto_Parchis_Arquitectura--main\MVCParchis\src\main\java\org\presentacion\interfaces\EstadoUnion.java
+C:\Users\dario\Documents\Proyecto Arquitectura\Proyecto_Parchis_Arquitectura--main\MVCParchis\src\main\java\org\presentacion\interfaces\IInterpretadorCliente.java
+C:\Users\dario\Documents\Proyecto Arquitectura\Proyecto_Parchis_Arquitectura--main\MVCParchis\src\main\java\org\presentacion\interfaces\IModeloJuego.java
+C:\Users\dario\Documents\Proyecto Arquitectura\Proyecto_Parchis_Arquitectura--main\MVCParchis\src\main\java\org\presentacion\interfaces\IModeloLectura.java
+C:\Users\dario\Documents\Proyecto Arquitectura\Proyecto_Parchis_Arquitectura--main\MVCParchis\src\main\java\org\presentacion\interfaces\Observador.java
+C:\Users\dario\Documents\Proyecto Arquitectura\Proyecto_Parchis_Arquitectura--main\MVCParchis\src\main\java\org\presentacion\mvc\ControladorJuego.java
+C:\Users\dario\Documents\Proyecto Arquitectura\Proyecto_Parchis_Arquitectura--main\MVCParchis\src\main\java\org\presentacion\mvc\ControladorUnirsePartida.java
+C:\Users\dario\Documents\Proyecto Arquitectura\Proyecto_Parchis_Arquitectura--main\MVCParchis\src\main\java\org\presentacion\mvc\FrmConfigDatosJugador.java
+C:\Users\dario\Documents\Proyecto Arquitectura\Proyecto_Parchis_Arquitectura--main\MVCParchis\src\main\java\org\presentacion\mvc\FrmTableroJuego.java
+C:\Users\dario\Documents\Proyecto Arquitectura\Proyecto_Parchis_Arquitectura--main\MVCParchis\src\main\java\org\presentacion\mvc\FrmUnirsePartida.java
+C:\Users\dario\Documents\Proyecto Arquitectura\Proyecto_Parchis_Arquitectura--main\MVCParchis\src\main\java\org\presentacion\mvc\MainJuego.java
+C:\Users\dario\Documents\Proyecto Arquitectura\Proyecto_Parchis_Arquitectura--main\MVCParchis\src\main\java\org\presentacion\mvc\ModeloJuego.java
+C:\Users\dario\Documents\Proyecto Arquitectura\Proyecto_Parchis_Arquitectura--main\MVCParchis\src\main\java\org\presentacion\mvc\paneles\BotonRedondeado.java
+C:\Users\dario\Documents\Proyecto Arquitectura\Proyecto_Parchis_Arquitectura--main\MVCParchis\src\main\java\org\presentacion\mvc\paneles\FichaVista.java
+C:\Users\dario\Documents\Proyecto Arquitectura\Proyecto_Parchis_Arquitectura--main\MVCParchis\src\main\java\org\presentacion\mvc\paneles\PanelConexion.java
+C:\Users\dario\Documents\Proyecto Arquitectura\Proyecto_Parchis_Arquitectura--main\MVCParchis\src\main\java\org\presentacion\mvc\paneles\PanelControles.java
+C:\Users\dario\Documents\Proyecto Arquitectura\Proyecto_Parchis_Arquitectura--main\MVCParchis\src\main\java\org\presentacion\mvc\paneles\PanelDatosPartida.java
+C:\Users\dario\Documents\Proyecto Arquitectura\Proyecto_Parchis_Arquitectura--main\MVCParchis\src\main\java\org\presentacion\mvc\paneles\PanelJugador.java
+C:\Users\dario\Documents\Proyecto Arquitectura\Proyecto_Parchis_Arquitectura--main\MVCParchis\src\main\java\org\presentacion\mvc\paneles\PanelSalaEspera.java
+C:\Users\dario\Documents\Proyecto Arquitectura\Proyecto_Parchis_Arquitectura--main\MVCParchis\src\main\java\org\presentacion\mvc\paneles\PanelTablero.java
+C:\Users\dario\Documents\Proyecto Arquitectura\Proyecto_Parchis_Arquitectura--main\MVCParchis\src\main\java\org\presentacion\mvc\paneles\PanelTarjeta.java
+C:\Users\dario\Documents\Proyecto Arquitectura\Proyecto_Parchis_Arquitectura--main\MVCParchis\src\main\java\org\presentacion\mvc\paneles\RecursosVista.java

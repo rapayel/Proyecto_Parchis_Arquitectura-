@@ -9,7 +9,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- *
+ * 
  * @author Equipo 1
  */
 public class Jugador {
@@ -17,8 +17,6 @@ public class Jugador {
     private String nombre;
     private String avatar;
     private List<Ficha> fichas;
-    private int casillaSalida;
-    private int casillaEntradaPasillo;
 
     public Jugador(int id, String nombre, String avatar, List<Ficha> fichas) {
         if (fichas == null || fichas.isEmpty()) {
@@ -46,11 +44,6 @@ public class Jugador {
         this.fichas.add(ficha);
     }
 
-    public void asignarRecorrido(int casillaSalida, int casillaEntradaPasillo) {
-        this.casillaSalida = casillaSalida;
-        this.casillaEntradaPasillo = casillaEntradaPasillo;
-    }
-
     public Ficha obtenerFicha(int idFicha) {
         for (Ficha ficha : fichas) {
             if (ficha.getId() == idFicha) {
@@ -60,9 +53,22 @@ public class Jugador {
         return null;
     }
 
+    public List<Ficha> getFichas() {
+        return Collections.unmodifiableList(fichas);
+    }
+
+    public Ficha obtenerFichaEnJuegoDistintaDe(Ficha fichaExcluida) {
+        for (Ficha ficha : fichas) {
+            if (ficha.estaEnJuego() && ficha != fichaExcluida) {
+                return ficha;
+            }
+        }
+        return null;
+    }
+
     public boolean tieneFichaEnJuego() {
         for (Ficha ficha : fichas) {
-            if (ficha.puedeMoverse()) {
+            if (ficha.estaEnJuego()) {
                 return true;
             }
         }
@@ -85,18 +91,6 @@ public class Jugador {
             }
         }
         return true;
-    }
-
-    public List<Ficha> getFichas() {
-        return Collections.unmodifiableList(fichas);
-    }
-
-    public int getCasillaSalida() {
-        return casillaSalida;
-    }
-
-    public int getCasillaEntradaPasillo() {
-        return casillaEntradaPasillo;
     }
 
     public int getId() {
