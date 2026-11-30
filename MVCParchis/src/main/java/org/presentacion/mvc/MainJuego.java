@@ -19,6 +19,12 @@ public final class MainJuego {
 
     private MainJuego() {
     }
+    
+//    public static void main(String[] args){
+//        ModeloJuego model = new ModeloJuego();
+//        ControladorJuego control = new ControladorJuego();
+//        JFrame frm = crearVentana()
+//    }
 
     public static JFrame crearVentana(ControladorJuego controlador, ModeloJuego modelo) {
         PanelControles panelControles = new PanelControles(controlador);
