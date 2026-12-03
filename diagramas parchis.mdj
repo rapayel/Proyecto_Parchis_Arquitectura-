@@ -51173,9 +51173,9 @@
 																"$ref": "AAAAAAGhIdiBaGmsLA4="
 															},
 															"font": "Arial;13;0",
-															"left": 24.72998046875,
+															"left": 22.55908203125,
 															"top": 29,
-															"width": 114.9052734375,
+															"width": 101.791015625,
 															"height": 13,
 															"text": "SequenceDiagram1"
 														},
@@ -51188,7 +51188,7 @@
 															"font": "Arial;13;1",
 															"left": 5,
 															"top": 29,
-															"width": 13.72998046875,
+															"width": 11.55908203125,
 															"height": 13,
 															"text": "sd"
 														}
@@ -102846,9 +102846,9 @@
 																		"$ref": "AAAAAAGh5rD8PquwaSc="
 																	},
 																	"font": "Arial;13;0",
-																	"left": 30.55908203125,
+																	"left": 32.72998046875,
 																	"top": 13,
-																	"width": 88.791015625,
+																	"width": 93.208984375,
 																	"height": 13,
 																	"text": "configurar perfil "
 																},
@@ -102861,7 +102861,7 @@
 																	"font": "Arial;13;1",
 																	"left": 13,
 																	"top": 13,
-																	"width": 11.55908203125,
+																	"width": 13.72998046875,
 																	"height": 13,
 																	"text": "sd"
 																}
@@ -105042,9 +105042,9 @@
 																		"$ref": "AAAAAAGh5uNZFetk4BE="
 																	},
 																	"font": "Arial;13;0",
-																	"left": 263.99365234375,
+																	"left": 264.72998046875,
 																	"top": 485,
-																	"width": 197.46923828125,
+																	"width": 211.71337890625,
 																	"height": 13,
 																	"text": "error al introducir un nombre invalido"
 																},
@@ -105057,7 +105057,7 @@
 																	"font": "Arial;13;1",
 																	"left": 245,
 																	"top": 485,
-																	"width": 12.99365234375,
+																	"width": 13.72998046875,
 																	"height": 13,
 																	"text": "alt"
 																},
@@ -105365,9 +105365,9 @@
 																		"$ref": "AAAAAAGh5ucJ6+vN2k8="
 																	},
 																	"font": "Arial;13;0",
-																	"left": 268.3291015625,
+																	"left": 271.9599609375,
 																	"top": 629,
-																	"width": 167.10205078125,
+																	"width": 186.4306640625,
 																	"height": 13,
 																	"text": "error al no seleccionar un avatar"
 																},
@@ -105380,7 +105380,7 @@
 																	"font": "Arial;13;1",
 																	"left": 245,
 																	"top": 629,
-																	"width": 17.3291015625,
+																	"width": 20.9599609375,
 																	"height": 13,
 																	"text": "seq"
 																},
@@ -106442,9 +106442,9 @@
 																		"$ref": "AAAAAAGh5utvMexZU8w="
 																	},
 																	"font": "Arial;13;0",
-																	"left": 30.55908203125,
+																	"left": 32.72998046875,
 																	"top": 13,
-																	"width": 227.40478515625,
+																	"width": 248.56787109375,
 																	"height": 13,
 																	"text": "configuración de colores - cambiar un color"
 																},
@@ -106457,7 +106457,7 @@
 																	"font": "Arial;13;1",
 																	"left": 13,
 																	"top": 13,
-																	"width": 11.55908203125,
+																	"width": 13.72998046875,
 																	"height": 13,
 																	"text": "sd"
 																}
@@ -107630,9 +107630,9 @@
 																		"$ref": "AAAAAAGh5wgrjPKkXSk="
 																	},
 																	"font": "Arial;13;0",
-																	"left": 199.99365234375,
+																	"left": 200.72998046875,
 																	"top": 293,
-																	"width": 219.8447265625,
+																	"width": 242.0869140625,
 																	"height": 13,
 																	"text": "el color nuevo provoca colores duplicados"
 																},
@@ -107645,7 +107645,7 @@
 																	"font": "Arial;13;1",
 																	"left": 181,
 																	"top": 293,
-																	"width": 12.99365234375,
+																	"width": 13.72998046875,
 																	"height": 13,
 																	"text": "alt"
 																},
@@ -108736,8 +108736,8 @@
 																"$ref": "AAAAAAGiALzOOTEVouA="
 															},
 															"font": "Arial;13;0",
-															"left": 509,
-															"top": 189,
+															"left": 541,
+															"top": 149,
 															"width": 262.92333984375,
 															"height": 13,
 															"text": "«control»"
@@ -108749,8 +108749,8 @@
 																"$ref": "AAAAAAGiALzOOTEVouA="
 															},
 															"font": "Arial;13;1",
-															"left": 509,
-															"top": 204,
+															"left": 541,
+															"top": 164,
 															"width": 262.92333984375,
 															"height": 13,
 															"text": "ControladorConfiguracion"
@@ -108763,8 +108763,8 @@
 															},
 															"visible": false,
 															"font": "Arial;13;0",
-															"left": 528,
-															"top": -720,
+															"left": 592,
+															"top": -800,
 															"width": 150.998046875,
 															"height": 13,
 															"text": "(from diagrama de clases)"
@@ -108777,15 +108777,15 @@
 															},
 															"visible": false,
 															"font": "Arial;13;0",
-															"left": 528,
-															"top": -720,
+															"left": 592,
+															"top": -800,
 															"height": 13,
 															"horizontalAlignment": 1
 														}
 													],
 													"font": "Arial;13;0",
-													"left": 504,
-													"top": 184,
+													"left": 536,
+													"top": 144,
 													"width": 272.92333984375,
 													"height": 38,
 													"stereotypeLabel": {
@@ -108821,8 +108821,8 @@
 																"$ref": "AAAAAAGiAPPzyYgUL6M="
 															},
 															"font": "Arial;13;0",
-															"left": 509,
-															"top": 227,
+															"left": 541,
+															"top": 187,
 															"width": 262.92333984375,
 															"height": 13,
 															"text": "+FachadaConfiguracion fachada",
@@ -108838,19 +108838,70 @@
 																"$ref": "AAAAAAGiFMxJ9KGL/H4="
 															},
 															"font": "Arial;13;0",
-															"left": 509,
-															"top": 242,
+															"left": 541,
+															"top": 202,
 															"width": 262.92333984375,
 															"height": 13,
 															"text": "+int idAvatarSeleccionado: int",
 															"horizontalAlignment": 0
+														},
+														{
+															"_type": "UMLAttributeView",
+															"_id": "AAAAAAGiKgIqy+9mmmQ=",
+															"_parent": {
+																"$ref": "AAAAAAGiALzOOTEa1Cg="
+															},
+															"model": {
+																"$ref": "AAAAAAGiKgIquO9jNNc="
+															},
+															"font": "Arial;13;0",
+															"left": 541,
+															"top": 217,
+															"width": 262.92333984375,
+															"height": 13,
+															"text": "+frmConfigDatosJugador: datos",
+															"horizontalAlignment": 0
+														},
+														{
+															"_type": "UMLAttributeView",
+															"_id": "AAAAAAGiKgJtTvbhOKk=",
+															"_parent": {
+																"$ref": "AAAAAAGiALzOOTEa1Cg="
+															},
+															"model": {
+																"$ref": "AAAAAAGiKgJtQPbeZhQ="
+															},
+															"font": "Arial;13;0",
+															"left": 541,
+															"top": 232,
+															"width": 262.92333984375,
+															"height": 13,
+															"text": "+frmConfigColores: colores",
+															"horizontalAlignment": 0
+														},
+														{
+															"_type": "UMLAttributeView",
+															"_id": "AAAAAAGiKgKxwPokfWA=",
+															"_parent": {
+																"$ref": "AAAAAAGiALzOOTEa1Cg="
+															},
+															"model": {
+																"$ref": "AAAAAAGiKgKxufoha4A="
+															},
+															"font": "Arial;13;0",
+															"left": 541,
+															"top": 247,
+															"width": 262.92333984375,
+															"height": 13,
+															"text": "+frmCatalogoAvatares: avatares",
+															"horizontalAlignment": 0
 														}
 													],
 													"font": "Arial;13;0",
-													"left": 504,
-													"top": 222,
+													"left": 536,
+													"top": 182,
 													"width": 272.92333984375,
-													"height": 38
+													"height": 83
 												},
 												{
 													"_type": "UMLOperationCompartmentView",
@@ -108872,8 +108923,8 @@
 																"$ref": "AAAAAAGiAPELBVAcJ/Q="
 															},
 															"font": "Arial;13;0",
-															"left": 509,
-															"top": 265,
+															"left": 541,
+															"top": 270,
 															"width": 262.92333984375,
 															"height": 13,
 															"text": "+verCatalogoAvatares(): void",
@@ -108889,8 +108940,8 @@
 																"$ref": "AAAAAAGiAPVGn52irvk="
 															},
 															"font": "Arial;13;0",
-															"left": 509,
-															"top": 280,
+															"left": 541,
+															"top": 285,
 															"width": 262.92333984375,
 															"height": 13,
 															"text": "+abrirConfigColores(): void",
@@ -108906,8 +108957,8 @@
 																"$ref": "AAAAAAGiAPV2f6DZTQc="
 															},
 															"font": "Arial;13;0",
-															"left": 509,
-															"top": 295,
+															"left": 541,
+															"top": 300,
 															"width": 262.92333984375,
 															"height": 13,
 															"text": "+abrirConfigJugador(): void",
@@ -108923,8 +108974,8 @@
 																"$ref": "AAAAAAGiAPWmvKM4oJw="
 															},
 															"font": "Arial;13;0",
-															"left": 509,
-															"top": 310,
+															"left": 541,
+															"top": 315,
 															"width": 262.92333984375,
 															"height": 13,
 															"text": "+abrirCatalogoAvatares(): void",
@@ -108940,8 +108991,8 @@
 																"$ref": "AAAAAAGiAPgoPfNViTU="
 															},
 															"font": "Arial;13;0",
-															"left": 509,
-															"top": 325,
+															"left": 541,
+															"top": 330,
 															"width": 262.92333984375,
 															"height": 13,
 															"text": "+seleccionarAvatar(idAvatar): void",
@@ -108957,8 +109008,8 @@
 																"$ref": "AAAAAAGiAQHLL8JfFb4="
 															},
 															"font": "Arial;13;0",
-															"left": 509,
-															"top": 340,
+															"left": 541,
+															"top": 345,
 															"width": 262.92333984375,
 															"height": 13,
 															"text": "+cambiarColor(pos, idNuevoColor): void",
@@ -108974,8 +109025,8 @@
 																"$ref": "AAAAAAGiAQKZeNM/o0Q="
 															},
 															"font": "Arial;13;0",
-															"left": 509,
-															"top": 355,
+															"left": 541,
+															"top": 360,
 															"width": 262.92333984375,
 															"height": 13,
 															"text": "+guardarPerfil(String username): void",
@@ -108991,8 +109042,8 @@
 																"$ref": "AAAAAAGiAQkas3zCopw="
 															},
 															"font": "Arial;13;0",
-															"left": 509,
-															"top": 370,
+															"left": 541,
+															"top": 375,
 															"width": 262.92333984375,
 															"height": 13,
 															"text": "+obtenerCatalogoAvatares(): List avatares",
@@ -109008,8 +109059,8 @@
 																"$ref": "AAAAAAGiAQlOvoAlNBg="
 															},
 															"font": "Arial;13;0",
-															"left": 509,
-															"top": 385,
+															"left": 541,
+															"top": 390,
 															"width": 262.92333984375,
 															"height": 13,
 															"text": "+obtenerCatalogoColores(): List colores",
@@ -109025,8 +109076,8 @@
 																"$ref": "AAAAAAGiDvPRCJY1bFE="
 															},
 															"font": "Arial;13;0",
-															"left": 509,
-															"top": 400,
+															"left": 541,
+															"top": 405,
 															"width": 262.92333984375,
 															"height": 13,
 															"text": "+actualizarImgAvatar(avatar): avatar",
@@ -109034,8 +109085,8 @@
 														}
 													],
 													"font": "Arial;13;0",
-													"left": 504,
-													"top": 260,
+													"left": 536,
+													"top": 265,
 													"width": 272.92333984375,
 													"height": 158
 												},
@@ -109050,8 +109101,8 @@
 													},
 													"visible": false,
 													"font": "Arial;13;0",
-													"left": 264,
-													"top": -360,
+													"left": 296,
+													"top": -400,
 													"width": 10,
 													"height": 10
 												},
@@ -109066,18 +109117,18 @@
 													},
 													"visible": false,
 													"font": "Arial;13;0",
-													"left": 264,
-													"top": -360,
+													"left": 296,
+													"top": -400,
 													"width": 10,
 													"height": 10
 												}
 											],
 											"font": "Arial;13;0",
 											"containerChangeable": true,
-											"left": 504,
-											"top": 184,
+											"left": 536,
+											"top": 144,
 											"width": 271.92333984375,
-											"height": 234,
+											"height": 279,
 											"nameCompartment": {
 												"$ref": "AAAAAAGiALzOOTEVouA="
 											},
@@ -111920,8 +111971,8 @@
 													},
 													"visible": false,
 													"font": "Arial;13;0",
-													"left": 463,
-													"top": 261,
+													"left": 478,
+													"top": 252,
 													"height": 13,
 													"alpha": 1.5707963267948966,
 													"distance": 15,
@@ -111941,8 +111992,8 @@
 													},
 													"visible": null,
 													"font": "Arial;13;0",
-													"left": 464,
-													"top": 246,
+													"left": 479,
+													"top": 237,
 													"height": 13,
 													"alpha": 1.5707963267948966,
 													"distance": 30,
@@ -111962,8 +112013,8 @@
 													},
 													"visible": false,
 													"font": "Arial;13;0",
-													"left": 460,
-													"top": 290,
+													"left": 477,
+													"top": 281,
 													"height": 13,
 													"alpha": -1.5707963267948966,
 													"distance": 15,
@@ -111983,8 +112034,8 @@
 													},
 													"visible": false,
 													"font": "Arial;13;0",
-													"left": 449,
-													"top": 259,
+													"left": 448,
+													"top": 251,
 													"height": 13,
 													"alpha": 0.5235987755982988,
 													"distance": 30,
@@ -112004,8 +112055,8 @@
 													},
 													"visible": false,
 													"font": "Arial;13;0",
-													"left": 452,
-													"top": 246,
+													"left": 451,
+													"top": 237,
 													"height": 13,
 													"alpha": 0.7853981633974483,
 													"distance": 40,
@@ -112025,8 +112076,8 @@
 													},
 													"visible": false,
 													"font": "Arial;13;0",
-													"left": 442,
-													"top": 286,
+													"left": 443,
+													"top": 278,
 													"height": 13,
 													"alpha": -0.5235987755982988,
 													"distance": 25,
@@ -112046,8 +112097,8 @@
 													},
 													"visible": false,
 													"font": "Arial;13;0",
-													"left": 478,
-													"top": 262,
+													"left": 509,
+													"top": 253,
 													"height": 13,
 													"alpha": -0.5235987755982988,
 													"distance": 30,
@@ -112066,8 +112117,8 @@
 													},
 													"visible": false,
 													"font": "Arial;13;0",
-													"left": 477,
-													"top": 249,
+													"left": 507,
+													"top": 240,
 													"height": 13,
 													"alpha": -0.7853981633974483,
 													"distance": 40,
@@ -112086,8 +112137,8 @@
 													},
 													"visible": false,
 													"font": "Arial;13;0",
-													"left": 480,
-													"top": 290,
+													"left": 512,
+													"top": 281,
 													"height": 13,
 													"alpha": 0.5235987755982988,
 													"distance": 25,
@@ -112132,7 +112183,7 @@
 												"$ref": "AAAAAAGiAL7KyjHvlgU="
 											},
 											"lineStyle": 1,
-											"points": "422:278;503:286",
+											"points": "422:271;535:276",
 											"showVisibility": true,
 											"nameLabel": {
 												"$ref": "AAAAAAGiANosnU0cF/I="
@@ -113172,8 +113223,8 @@
 													},
 													"visible": false,
 													"font": "Arial;13;0",
-													"left": 831,
-													"top": 323,
+													"left": 848,
+													"top": 314,
 													"height": 13,
 													"alpha": 1.5707963267948966,
 													"distance": 15,
@@ -113193,8 +113244,8 @@
 													},
 													"visible": null,
 													"font": "Arial;13;0",
-													"left": 834,
-													"top": 308,
+													"left": 852,
+													"top": 300,
 													"height": 13,
 													"alpha": 1.5707963267948966,
 													"distance": 30,
@@ -113214,8 +113265,8 @@
 													},
 													"visible": false,
 													"font": "Arial;13;0",
-													"left": 824,
-													"top": 352,
+													"left": 839,
+													"top": 343,
 													"height": 13,
 													"alpha": -1.5707963267948966,
 													"distance": 15,
@@ -113235,8 +113286,8 @@
 													},
 													"visible": false,
 													"font": "Arial;13;0",
-													"left": 805,
-													"top": 318,
+													"left": 838,
+													"top": 312,
 													"height": 13,
 													"alpha": 0.5235987755982988,
 													"distance": 30,
@@ -113256,8 +113307,8 @@
 													},
 													"visible": false,
 													"font": "Arial;13;0",
-													"left": 810,
-													"top": 305,
+													"left": 844,
+													"top": 300,
 													"height": 13,
 													"alpha": 0.7853981633974483,
 													"distance": 40,
@@ -113277,8 +113328,8 @@
 													},
 													"visible": false,
 													"font": "Arial;13;0",
-													"left": 795,
-													"top": 343,
+													"left": 826,
+													"top": 337,
 													"height": 13,
 													"alpha": -0.5235987755982988,
 													"distance": 25,
@@ -113298,8 +113349,8 @@
 													},
 													"visible": false,
 													"font": "Arial;13;0",
-													"left": 856,
-													"top": 329,
+													"left": 858,
+													"top": 318,
 													"height": 13,
 													"alpha": -0.5235987755982988,
 													"distance": 30,
@@ -113318,8 +113369,8 @@
 													},
 													"visible": false,
 													"font": "Arial;13;0",
-													"left": 857,
-													"top": 316,
+													"left": 860,
+													"top": 304,
 													"height": 13,
 													"alpha": -0.7853981633974483,
 													"distance": 40,
@@ -113338,8 +113389,8 @@
 													},
 													"visible": false,
 													"font": "Arial;13;0",
-													"left": 855,
-													"top": 357,
+													"left": 854,
+													"top": 345,
 													"height": 13,
 													"alpha": 0.5235987755982988,
 													"distance": 25,
@@ -113384,7 +113435,7 @@
 												"$ref": "AAAAAAGiALzOOTEUqR4="
 											},
 											"lineStyle": 1,
-											"points": "777:333;879:356",
+											"points": "809:325;879:346",
 											"showVisibility": true,
 											"nameLabel": {
 												"$ref": "AAAAAAGiAORQLLc+JYA="
@@ -114034,8 +114085,8 @@
 													},
 													"visible": false,
 													"font": "Arial;13;0",
-													"left": 460,
-													"top": 176,
+													"left": 486,
+													"top": 174,
 													"height": 13,
 													"alpha": 1.5707963267948966,
 													"distance": 15,
@@ -114055,8 +114106,8 @@
 													},
 													"visible": null,
 													"font": "Arial;13;0",
-													"left": 467,
-													"top": 163,
+													"left": 492,
+													"top": 160,
 													"height": 13,
 													"alpha": 1.5707963267948966,
 													"distance": 30,
@@ -114076,8 +114127,8 @@
 													},
 													"visible": false,
 													"font": "Arial;13;0",
-													"left": 445,
-													"top": 203,
+													"left": 473,
+													"top": 201,
 													"height": 13,
 													"alpha": -1.5707963267948966,
 													"distance": 15,
@@ -114097,8 +114148,8 @@
 													},
 													"visible": false,
 													"font": "Arial;13;0",
-													"left": 433,
-													"top": 161,
+													"left": 454,
+													"top": 159,
 													"height": 13,
 													"alpha": 0.5235987755982988,
 													"distance": 30,
@@ -114118,8 +114169,8 @@
 													},
 													"visible": false,
 													"font": "Arial;13;0",
-													"left": 442,
-													"top": 151,
+													"left": 462,
+													"top": 148,
 													"height": 13,
 													"alpha": 0.7853981633974483,
 													"distance": 40,
@@ -114139,8 +114190,8 @@
 													},
 													"visible": false,
 													"font": "Arial;13;0",
-													"left": 416,
-													"top": 183,
+													"left": 439,
+													"top": 182,
 													"height": 13,
 													"alpha": -0.5235987755982988,
 													"distance": 25,
@@ -114160,8 +114211,8 @@
 													},
 													"visible": false,
 													"font": "Arial;13;0",
-													"left": 487,
-													"top": 192,
+													"left": 517,
+													"top": 189,
 													"height": 13,
 													"alpha": -0.5235987755982988,
 													"distance": 30,
@@ -114180,8 +114231,8 @@
 													},
 													"visible": false,
 													"font": "Arial;13;0",
-													"left": 492,
-													"top": 179,
+													"left": 521,
+													"top": 176,
 													"height": 13,
 													"alpha": -0.7853981633974483,
 													"distance": 40,
@@ -114200,8 +114251,8 @@
 													},
 													"visible": false,
 													"font": "Arial;13;0",
-													"left": 478,
-													"top": 218,
+													"left": 510,
+													"top": 216,
 													"height": 13,
 													"alpha": 0.5235987755982988,
 													"distance": 25,
@@ -114246,7 +114297,7 @@
 												"$ref": "AAAAAAGiAL7WMjIrAXc="
 											},
 											"lineStyle": 1,
-											"points": "404:168;503:224",
+											"points": "425:168;535:220",
 											"showVisibility": true,
 											"nameLabel": {
 												"$ref": "AAAAAAGiAPIYKl3MBw8="
@@ -114304,8 +114355,8 @@
 													},
 													"visible": false,
 													"font": "Arial;13;0",
-													"left": 428,
-													"top": 358,
+													"left": 444,
+													"top": 350,
 													"height": 13,
 													"alpha": 1.5707963267948966,
 													"distance": 15,
@@ -114325,8 +114376,8 @@
 													},
 													"visible": null,
 													"font": "Arial;13;0",
-													"left": 423,
-													"top": 344,
+													"left": 439,
+													"top": 336,
 													"height": 13,
 													"alpha": 1.5707963267948966,
 													"distance": 30,
@@ -114346,8 +114397,8 @@
 													},
 													"visible": false,
 													"font": "Arial;13;0",
-													"left": 439,
-													"top": 387,
+													"left": 455,
+													"top": 377,
 													"height": 13,
 													"alpha": -1.5707963267948966,
 													"distance": 15,
@@ -114368,7 +114419,7 @@
 													"visible": false,
 													"font": "Arial;13;0",
 													"left": 384,
-													"top": 375,
+													"top": 373,
 													"height": 13,
 													"alpha": 0.5235987755982988,
 													"distance": 30,
@@ -114389,7 +114440,7 @@
 													"visible": false,
 													"font": "Arial;13;0",
 													"left": 382,
-													"top": 362,
+													"top": 360,
 													"height": 13,
 													"alpha": 0.7853981633974483,
 													"distance": 40,
@@ -114410,7 +114461,7 @@
 													"visible": false,
 													"font": "Arial;13;0",
 													"left": 390,
-													"top": 403,
+													"top": 400,
 													"height": 13,
 													"alpha": -0.5235987755982988,
 													"distance": 25,
@@ -114430,8 +114481,8 @@
 													},
 													"visible": false,
 													"font": "Arial;13;0",
-													"left": 473,
-													"top": 342,
+													"left": 505,
+													"top": 326,
 													"height": 13,
 													"alpha": -0.5235987755982988,
 													"distance": 30,
@@ -114450,8 +114501,8 @@
 													},
 													"visible": false,
 													"font": "Arial;13;0",
-													"left": 466,
-													"top": 330,
+													"left": 498,
+													"top": 314,
 													"height": 13,
 													"alpha": -0.7853981633974483,
 													"distance": 40,
@@ -114470,8 +114521,8 @@
 													},
 													"visible": false,
 													"font": "Arial;13;0",
-													"left": 487,
-													"top": 366,
+													"left": 519,
+													"top": 350,
 													"height": 13,
 													"alpha": 0.5235987755982988,
 													"distance": 25,
@@ -114516,7 +114567,7 @@
 												"$ref": "AAAAAAGiALyOlzDAA5Q="
 											},
 											"lineStyle": 1,
-											"points": "366:405;503:353",
+											"points": "366:403;535:337",
 											"showVisibility": true,
 											"nameLabel": {
 												"$ref": "AAAAAAGiAPIqW2Fe8bs="
@@ -116414,6 +116465,33 @@
 											},
 											"name": "int idAvatarSeleccionado",
 											"type": "int"
+										},
+										{
+											"_type": "UMLAttribute",
+											"_id": "AAAAAAGiKgIquO9jNNc=",
+											"_parent": {
+												"$ref": "AAAAAAGiALzOODESjYI="
+											},
+											"name": "frmConfigDatosJugador",
+											"type": "datos"
+										},
+										{
+											"_type": "UMLAttribute",
+											"_id": "AAAAAAGiKgJtQPbeZhQ=",
+											"_parent": {
+												"$ref": "AAAAAAGiALzOODESjYI="
+											},
+											"name": "frmConfigColores",
+											"type": "colores"
+										},
+										{
+											"_type": "UMLAttribute",
+											"_id": "AAAAAAGiKgKxufoha4A=",
+											"_parent": {
+												"$ref": "AAAAAAGiALzOODESjYI="
+											},
+											"name": "frmCatalogoAvatares",
+											"type": "avatares"
 										}
 									],
 									"operations": [
@@ -116507,7 +116585,8 @@
 													"_parent": {
 														"$ref": "AAAAAAGiAPgoPfNViTU="
 													},
-													"name": "idAvatar"
+													"name": "idAvatar",
+													"type": ""
 												},
 												{
 													"_type": "UMLParameter",
@@ -118002,7 +118081,8 @@
 													"_parent": {
 														"$ref": "AAAAAAGiFang2AcQ96Q="
 													},
-													"name": "Avatar avatar"
+													"name": "Avatar avatar",
+													"type": ""
 												},
 												{
 													"_type": "UMLParameter",
@@ -123822,9 +123902,9 @@
 																		"$ref": "AAAAAAGiDvyLxuI1juI="
 																	},
 																	"font": "Arial;13;0",
-																	"left": 32.72998046875,
+																	"left": 30.55908203125,
 																	"top": 5,
-																	"width": 107.6689453125,
+																	"width": 100.35009765625,
 																	"height": 13,
 																	"text": "configurar un color"
 																},
@@ -123837,7 +123917,7 @@
 																	"font": "Arial;13;1",
 																	"left": 13,
 																	"top": 5,
-																	"width": 13.72998046875,
+																	"width": 11.55908203125,
 																	"height": 13,
 																	"text": "sd"
 																}
@@ -125235,9 +125315,9 @@
 																		"$ref": "AAAAAAGiFJpFF0gP+lg="
 																	},
 																	"font": "Arial;13;0",
-																	"left": 248.72998046875,
+																	"left": 247.99365234375,
 																	"top": 301,
-																	"width": 270.27685546875,
+																	"width": 241.1474609375,
 																	"height": 13,
 																	"text": "el color ya está en uso en los colores del juego"
 																},
@@ -125250,7 +125330,7 @@
 																	"font": "Arial;13;1",
 																	"left": 229,
 																	"top": 301,
-																	"width": 13.72998046875,
+																	"width": 12.99365234375,
 																	"height": 13,
 																	"text": "alt"
 																},
