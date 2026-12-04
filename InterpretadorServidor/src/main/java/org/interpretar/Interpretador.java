@@ -6,6 +6,8 @@ import java.io.UncheckedIOException;
 import org.code_desc.CodeDesc;
 import org.dominio.fachada.IFachadaJuego;
 import org.dtos.ErrorJuegoDTO;
+import org.dtos.CrearPartidaDTO;
+import org.dtos.PartidaCreadaDTO;
 import org.dtos.IDTO;
 import org.dtos.LanzarDadoDTO;
 import org.dtos.ResultadoLanzarDadoDTO;
@@ -16,17 +18,27 @@ public class Interpretador {
     private final IFachadaJuego juego;
     private final Consumer<byte[]> difusor;
     private final BiConsumer<Integer, byte[]> enviadorDeErrores;
+    private final Consumer<PartidaCreadaDTO> partidaCreada;
 
     public Interpretador(
             IFachadaJuego juego,
             Consumer<byte[]> difusor,
             BiConsumer<Integer, byte[]> enviadorDeErrores) {
+        this(juego, difusor, enviadorDeErrores, null);
+    }
+
+    public Interpretador(
+            IFachadaJuego juego,
+            Consumer<byte[]> difusor,
+            BiConsumer<Integer, byte[]> enviadorDeErrores,
+            Consumer<PartidaCreadaDTO> partidaCreada) {
         if (juego == null || difusor == null || enviadorDeErrores == null) {
             throw new IllegalArgumentException("La fachada y los canales de respuesta son obligatorios.");
         }
         this.juego = juego;
         this.difusor = difusor;
         this.enviadorDeErrores = enviadorDeErrores;
+        this.partidaCreada = partidaCreada;
     }
 
     public synchronized void procesarEntrada(int idJugadorAsignado, byte[] bytes) {
@@ -49,7 +61,16 @@ public class Interpretador {
 
         try {
             IDTO respuesta;
-            if (solicitud instanceof LanzarDadoDTO lanzarDado) {
+            if (solicitud instanceof CrearPartidaDTO crearPartida) {
+                if (juego == null) {
+                    throw new IllegalStateException("La fachada del juego no está disponible.");
+                }
+                PartidaCreadaDTO creada = juego.crearPartida(crearPartida);
+                respuesta = creada;
+                if (partidaCreada != null) {
+                    partidaCreada.accept(creada);
+                }
+            } else if (solicitud instanceof LanzarDadoDTO lanzarDado) {
                 validarJugadorAsignado(idJugadorAsignado, lanzarDado.getIdJugador());
                 ResultadoLanzarDadoDTO resultado = juego.lanzarDado(lanzarDado);
                 respuesta = resultado;
