@@ -10,11 +10,13 @@ import org.presentacion.mvc.paneles.PanelJugador;
 import org.presentacion.mvc.paneles.PanelTablero;
 
 public final class MainJuego {
+    private static final BufferedImage[] AVATARES = new BufferedImage[12];
+    private static final boolean[] AVATAR_CARGADO = new boolean[12];
     private static final Color[] COLORES_JUGADORES = {
-        new Color(0x795548),
-        new Color(0x78909C),
-        new Color(0x8E24AA),
-        new Color(0xEC407A)
+        ColoresPerfil.obtener(1),
+        ColoresPerfil.obtener(2),
+        ColoresPerfil.obtener(3),
+        ColoresPerfil.obtener(4)
     };
 
     private MainJuego() {
@@ -29,7 +31,7 @@ public final class MainJuego {
             panelesJugadores[i] = new PanelJugador(
                     numeroJugador,
                     "Jugador " + numeroJugador,
-                    cargarImagen("/avatar" + numeroJugador + ".jpg"),
+                    cargarAvatar(numeroJugador),
                     COLORES_JUGADORES[i]);
         }
 
@@ -45,12 +47,42 @@ public final class MainJuego {
         return ventana;
     }
 
-    private static BufferedImage cargarImagen(String ruta) {
-        try {
-            return ImageIO.read(MainJuego.class.getResource(ruta));
-        } catch (IOException | IllegalArgumentException e) {
-            System.err.println("No se pudo cargar la imagen: " + ruta);
+    public static BufferedImage cargarAvatar(int avatarId) {
+        if (avatarId < 1 || avatarId > AVATARES.length) {
             return null;
         }
+        int indice = avatarId - 1;
+        if (AVATAR_CARGADO[indice]) {
+            return AVATARES[indice];
+        }
+        String ruta = "/avatar" + avatarId + ".jpg";
+        try {
+            if (avatarId <= 4) {
+                AVATARES[indice] = ImageIO.read(MainJuego.class.getResource(ruta));
+            }
+        } catch (IOException | IllegalArgumentException e) {
+            System.err.println("No se pudo cargar " + ruta + "; se usará un avatar generado.");
+        } finally {
+            AVATAR_CARGADO[indice] = true;
+        }
+        if (AVATARES[indice] == null) {
+            AVATARES[indice] = crearAvatar(avatarId);
+        }
+        return AVATARES[indice];
+    }
+
+    private static BufferedImage crearAvatar(int id) {
+        BufferedImage imagen = new BufferedImage(96, 96, BufferedImage.TYPE_INT_ARGB);
+        java.awt.Graphics2D g = imagen.createGraphics();
+        g.setColor(ColoresPerfil.obtener((id - 1) % 12 + 1));
+        g.fillOval(3, 3, 90, 90);
+        g.setColor(Color.WHITE);
+        g.setFont(new java.awt.Font("SansSerif", java.awt.Font.BOLD, 30));
+        String texto = String.valueOf(id);
+        int x = (96 - g.getFontMetrics().stringWidth(texto)) / 2;
+        int y = (96 + g.getFontMetrics().getAscent()) / 2 - 4;
+        g.drawString(texto, x, y);
+        g.dispose();
+        return imagen;
     }
 }

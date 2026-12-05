@@ -92,6 +92,15 @@ public class FrmTableroJuego extends JFrame implements Observador {
         if (modelo.getNumeroJugadores() > 0) {
             panelTablero.setNumeroJugadores(modelo.getNumeroJugadores());
             for (int i = 0; i < panelesJugadores.length; i++) {
+                int idJugador = i + 1;
+                panelesJugadores[i].setNombreJugador(modelo.getNombreJugador(idJugador));
+                panelesJugadores[i].setAvatar(
+                        MainJuego.cargarAvatar(modelo.getAvatarJugador(idJugador)));
+                panelesJugadores[i].setColorJugador(
+                        ColoresPerfil.obtener(modelo.getColorJugador(idJugador)));
+                panelTablero.setColorJugador(
+                        idJugador,
+                        ColoresPerfil.obtener(modelo.getColorJugador(idJugador)));
                 panelesJugadores[i].setVisible(i < modelo.getNumeroJugadores());
             }
         }
@@ -119,6 +128,7 @@ public class FrmTableroJuego extends JFrame implements Observador {
                 && !modelo.isJuegoTerminado();
         panelControles.setHabilitarBotonLanzar(puedeLanzar);
         panelControles.setEstado(modelo.getMensajeEstado());
+        panelControles.actualizarAccionesSala(modelo);
         panelTablero.setAccionesHabilitadas(
                 esTurnoJugadorHumano
                 && modelo.isDadoLanzadoEnTurno()
@@ -146,7 +156,7 @@ public class FrmTableroJuego extends JFrame implements Observador {
             mensajeGanadorMostrado = true;
             JOptionPane.showMessageDialog(
                     this,
-                    "¡El jugador " + modelo.getIdJugadorGanador() + " ganó la partida!",
+                    "¡" + modelo.getNombreJugador(modelo.getIdJugadorGanador()) + " ganó la partida!",
                     "Fin de la partida",
                     JOptionPane.INFORMATION_MESSAGE
             );

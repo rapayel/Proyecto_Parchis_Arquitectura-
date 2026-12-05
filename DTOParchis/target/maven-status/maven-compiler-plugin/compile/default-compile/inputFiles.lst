@@ -1,9 +1,17 @@
 C:\Users\lagar\OneDrive\Documentos\GitHub\Proyecto_Parchis_Arquitectura-\DTOParchis\src\main\java\org\dtos\AsignacionJugadorDTO.java
+C:\Users\lagar\OneDrive\Documentos\GitHub\Proyecto_Parchis_Arquitectura-\DTOParchis\src\main\java\org\dtos\ConfirmarInicioDTO.java
+C:\Users\lagar\OneDrive\Documentos\GitHub\Proyecto_Parchis_Arquitectura-\DTOParchis\src\main\java\org\dtos\ConsultarSalaDTO.java
 C:\Users\lagar\OneDrive\Documentos\GitHub\Proyecto_Parchis_Arquitectura-\DTOParchis\src\main\java\org\dtos\CrearPartidaDTO.java
 C:\Users\lagar\OneDrive\Documentos\GitHub\Proyecto_Parchis_Arquitectura-\DTOParchis\src\main\java\org\dtos\ErrorJuegoDTO.java
+C:\Users\lagar\OneDrive\Documentos\GitHub\Proyecto_Parchis_Arquitectura-\DTOParchis\src\main\java\org\dtos\EstadoSalaDTO.java
 C:\Users\lagar\OneDrive\Documentos\GitHub\Proyecto_Parchis_Arquitectura-\DTOParchis\src\main\java\org\dtos\IDTO.java
 C:\Users\lagar\OneDrive\Documentos\GitHub\Proyecto_Parchis_Arquitectura-\DTOParchis\src\main\java\org\dtos\LanzarDadoDTO.java
 C:\Users\lagar\OneDrive\Documentos\GitHub\Proyecto_Parchis_Arquitectura-\DTOParchis\src\main\java\org\dtos\PartidaCreadaDTO.java
+C:\Users\lagar\OneDrive\Documentos\GitHub\Proyecto_Parchis_Arquitectura-\DTOParchis\src\main\java\org\dtos\RespuestaSolicitudUnionDTO.java
 C:\Users\lagar\OneDrive\Documentos\GitHub\Proyecto_Parchis_Arquitectura-\DTOParchis\src\main\java\org\dtos\ResultadoLanzarDadoDTO.java
 C:\Users\lagar\OneDrive\Documentos\GitHub\Proyecto_Parchis_Arquitectura-\DTOParchis\src\main\java\org\dtos\ResultadoSeleccionarFichaDTO.java
+C:\Users\lagar\OneDrive\Documentos\GitHub\Proyecto_Parchis_Arquitectura-\DTOParchis\src\main\java\org\dtos\ResultadoSolicitudUnionDTO.java
 C:\Users\lagar\OneDrive\Documentos\GitHub\Proyecto_Parchis_Arquitectura-\DTOParchis\src\main\java\org\dtos\SeleccionarFichaDTO.java
+C:\Users\lagar\OneDrive\Documentos\GitHub\Proyecto_Parchis_Arquitectura-\DTOParchis\src\main\java\org\dtos\SolicitarInicioDTO.java
+C:\Users\lagar\OneDrive\Documentos\GitHub\Proyecto_Parchis_Arquitectura-\DTOParchis\src\main\java\org\dtos\SolicitudUnionDTO.java
+C:\Users\lagar\OneDrive\Documentos\GitHub\Proyecto_Parchis_Arquitectura-\DTOParchis\src\main\java\org\dtos\UnirsePartidaDTO.java

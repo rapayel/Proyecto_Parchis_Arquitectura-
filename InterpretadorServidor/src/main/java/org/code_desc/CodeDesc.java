@@ -8,8 +8,13 @@ import java.io.ObjectOutputStream;
 import java.io.UncheckedIOException;
 import java.io.ObjectInputFilter;
 import org.dtos.IDTO;
+import org.dtos.ConfirmarInicioDTO;
+import org.dtos.ConsultarSalaDTO;
 import org.dtos.LanzarDadoDTO;
+import org.dtos.RespuestaSolicitudUnionDTO;
 import org.dtos.SeleccionarFichaDTO;
+import org.dtos.SolicitarInicioDTO;
+import org.dtos.UnirsePartidaDTO;
 import org.dtos.CrearPartidaDTO;
 
 public final class CodeDesc {
@@ -49,9 +54,14 @@ public final class CodeDesc {
                     return ObjectInputFilter.Status.UNDECIDED;
                 }
                 if (tipo == String.class
+                        || tipo == ConfirmarInicioDTO.class
+                        || tipo == ConsultarSalaDTO.class
                         || tipo == LanzarDadoDTO.class
+                        || tipo == RespuestaSolicitudUnionDTO.class
                         || tipo == SeleccionarFichaDTO.class
-                        || tipo == CrearPartidaDTO.class) {
+                        || tipo == CrearPartidaDTO.class
+                        || tipo == SolicitarInicioDTO.class
+                        || tipo == UnirsePartidaDTO.class) {
                     return ObjectInputFilter.Status.ALLOWED;
                 }
                 return ObjectInputFilter.Status.REJECTED;

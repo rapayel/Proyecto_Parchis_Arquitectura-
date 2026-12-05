@@ -23,4 +23,39 @@ public class ControladorJuego {
     public void seleccionarFicha(int idFicha) {
         interpretador.solicitarSeleccionarFicha(idFicha);
     }
+
+    public void unirsePartida(PerfilJugador perfil) {
+        if (perfil != null) {
+            interpretador.solicitarUnirsePartida(
+                    perfil.getNombre(),
+                    perfil.getAvatarId(),
+                    perfil.getColorId());
+        }
+    }
+
+    public void crearPartida(DatosCreacionPartida datos) {
+        if (datos == null) {
+            return;
+        }
+        PerfilJugador perfil = datos.getPerfil();
+        interpretador.solicitarCrearPartida(
+                perfil.getNombre(),
+                perfil.getAvatarId(),
+                perfil.getColorId(),
+                datos.getFichasPorJugador(),
+                datos.getCasillasSegurasPorAla(),
+                datos.getNumeroSalidaDado());
+    }
+
+    public void responderSolicitudUnion(int idJugador, boolean aceptar) {
+        interpretador.responderSolicitudUnion(idJugador, aceptar);
+    }
+
+    public void solicitarInicio() {
+        interpretador.solicitarInicio();
+    }
+
+    public void confirmarInicio(boolean aceptar) {
+        interpretador.confirmarInicio(aceptar);
+    }
 }

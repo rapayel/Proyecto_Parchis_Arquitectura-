@@ -93,6 +93,18 @@ public class PanelTablero extends JPanel {
         }
     }
 
+    public void setColorJugador(int idJugador, Color color) {
+        if (idJugador < 1 || idJugador > coloresJugadores.length || color == null) {
+            return;
+        }
+        int indice = idJugador - 1;
+        if (!color.equals(coloresJugadores[indice])) {
+            coloresJugadores[indice] = color;
+            inicializarFichas();
+            repaint();
+        }
+    }
+
     private void inicializarFichas() {
         fichas.clear();
         for (int i = 0; i < numeroJugadores; i++) {

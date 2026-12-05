@@ -1,8 +1,12 @@
 C:\Users\lagar\OneDrive\Documentos\GitHub\Proyecto_Parchis_Arquitectura-\MVCParchis\src\main\java\org\presentacion\interfaces\IInterpretadorCliente.java
 C:\Users\lagar\OneDrive\Documentos\GitHub\Proyecto_Parchis_Arquitectura-\MVCParchis\src\main\java\org\presentacion\interfaces\IModeloLectura.java
 C:\Users\lagar\OneDrive\Documentos\GitHub\Proyecto_Parchis_Arquitectura-\MVCParchis\src\main\java\org\presentacion\interfaces\Observador.java
+C:\Users\lagar\OneDrive\Documentos\GitHub\Proyecto_Parchis_Arquitectura-\MVCParchis\src\main\java\org\presentacion\mvc\ColoresPerfil.java
 C:\Users\lagar\OneDrive\Documentos\GitHub\Proyecto_Parchis_Arquitectura-\MVCParchis\src\main\java\org\presentacion\mvc\ControladorJuego.java
+C:\Users\lagar\OneDrive\Documentos\GitHub\Proyecto_Parchis_Arquitectura-\MVCParchis\src\main\java\org\presentacion\mvc\DatosCreacionPartida.java
 C:\Users\lagar\OneDrive\Documentos\GitHub\Proyecto_Parchis_Arquitectura-\MVCParchis\src\main\java\org\presentacion\mvc\FrmConfiguracionPartida.java
+C:\Users\lagar\OneDrive\Documentos\GitHub\Proyecto_Parchis_Arquitectura-\MVCParchis\src\main\java\org\presentacion\mvc\FrmCrearPartida.java
+C:\Users\lagar\OneDrive\Documentos\GitHub\Proyecto_Parchis_Arquitectura-\MVCParchis\src\main\java\org\presentacion\mvc\FrmPerfilJugador.java
 C:\Users\lagar\OneDrive\Documentos\GitHub\Proyecto_Parchis_Arquitectura-\MVCParchis\src\main\java\org\presentacion\mvc\FrmTableroJuego.java
 C:\Users\lagar\OneDrive\Documentos\GitHub\Proyecto_Parchis_Arquitectura-\MVCParchis\src\main\java\org\presentacion\mvc\MainJuego.java
 C:\Users\lagar\OneDrive\Documentos\GitHub\Proyecto_Parchis_Arquitectura-\MVCParchis\src\main\java\org\presentacion\mvc\ModeloJuego.java
@@ -10,3 +14,5 @@ C:\Users\lagar\OneDrive\Documentos\GitHub\Proyecto_Parchis_Arquitectura-\MVCParc
 C:\Users\lagar\OneDrive\Documentos\GitHub\Proyecto_Parchis_Arquitectura-\MVCParchis\src\main\java\org\presentacion\mvc\paneles\PanelControles.java
 C:\Users\lagar\OneDrive\Documentos\GitHub\Proyecto_Parchis_Arquitectura-\MVCParchis\src\main\java\org\presentacion\mvc\paneles\PanelJugador.java
 C:\Users\lagar\OneDrive\Documentos\GitHub\Proyecto_Parchis_Arquitectura-\MVCParchis\src\main\java\org\presentacion\mvc\paneles\PanelTablero.java
+C:\Users\lagar\OneDrive\Documentos\GitHub\Proyecto_Parchis_Arquitectura-\MVCParchis\src\main\java\org\presentacion\mvc\PanelSeleccionPerfil.java
+C:\Users\lagar\OneDrive\Documentos\GitHub\Proyecto_Parchis_Arquitectura-\MVCParchis\src\main\java\org\presentacion\mvc\PerfilJugador.java

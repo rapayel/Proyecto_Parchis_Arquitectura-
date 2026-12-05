@@ -35,7 +35,7 @@ public final class InterpretadorServidor {
                         new AsignacionJugadorDTO(
                                 idJugador,
                                 numeroJugadores,
-                                partidaIniciada,
+                                false,
                                 configuracion[0],
                                 configuracion[1],
                                 configuracion[2]))
@@ -54,7 +54,8 @@ public final class InterpretadorServidor {
                     configuracion[0] = creada.getFichasPorJugador();
                     configuracion[1] = creada.getCasillasSegurasPorAla();
                     configuracion[2] = creada.getNumeroSalidaDado();
-                }
+                },
+                numeroJugadores
         );
         servidor.addObserver(new Receptor(interpretador::procesarEntrada));
         Runtime.getRuntime().addShutdownHook(new Thread(servidor::detener, "Detener-ServidorTCP"));

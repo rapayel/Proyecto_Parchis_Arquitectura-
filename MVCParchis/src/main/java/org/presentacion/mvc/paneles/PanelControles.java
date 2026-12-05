@@ -12,12 +12,18 @@ import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.GridLayout;
 import java.awt.RenderingHints;
 import java.awt.geom.RoundRectangle2D;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import org.presentacion.mvc.ControladorJuego;
+import org.presentacion.mvc.DatosCreacionPartida;
+import org.presentacion.mvc.FrmCrearPartida;
+import org.presentacion.mvc.FrmPerfilJugador;
+import org.presentacion.mvc.PerfilJugador;
+import org.presentacion.interfaces.IModeloLectura;
 
 /**
  * 
@@ -28,6 +34,15 @@ public class PanelControles extends JPanel {
     private ControladorJuego controlador;
     private ComponenteDado componenteDado;
     private final JLabel etiquetaEstado;
+    private final JButton btnUnirse = new JButton("Unirse a la sala");
+    private final JButton btnCrear = new JButton("Crear partida");
+    private final JButton btnSolicitarInicio = new JButton("Solicitar inicio");
+    private final JButton btnAceptarInicio = new JButton("Aceptar inicio");
+    private final JButton btnRechazarInicio = new JButton("Rechazar");
+    private final JButton btnAceptarUnion = new JButton("Aceptar solicitud");
+    private final JButton btnRechazarUnion = new JButton("Rechazar solicitud");
+    private final JPanel panelAccionesSala = new JPanel(new GridLayout(0, 1, 4, 4));
+    private IModeloLectura modeloActual;
 
     public PanelControles(ControladorJuego controlador) {
         this.controlador = controlador;
@@ -89,8 +104,51 @@ public class PanelControles extends JPanel {
         etiquetaEstado = new JLabel("Conectando con el servidor...");
         etiquetaEstado.setHorizontalAlignment(JLabel.CENTER);
         panelInferior.add(etiquetaEstado, BorderLayout.NORTH);
-        panelInferior.add(panelBoton, BorderLayout.SOUTH);
+        JPanel panelBotones = new JPanel(new BorderLayout(0, 5));
+        panelBotones.setOpaque(false);
+        panelBotones.add(panelAccionesSala, BorderLayout.NORTH);
+        panelBotones.add(panelBoton, BorderLayout.SOUTH);
+        panelInferior.add(panelBotones, BorderLayout.SOUTH);
         this.add(panelInferior, BorderLayout.SOUTH);
+
+        panelAccionesSala.setOpaque(false);
+        panelAccionesSala.add(btnUnirse);
+        panelAccionesSala.add(btnCrear);
+        panelAccionesSala.add(btnSolicitarInicio);
+        panelAccionesSala.add(btnAceptarInicio);
+        panelAccionesSala.add(btnRechazarInicio);
+        panelAccionesSala.add(btnAceptarUnion);
+        panelAccionesSala.add(btnRechazarUnion);
+        btnUnirse.addActionListener(e -> {
+            PerfilJugador perfil = FrmPerfilJugador.solicitarPerfil();
+            if (perfil != null && controlador != null) {
+                controlador.unirsePartida(perfil);
+            }
+        });
+        btnCrear.addActionListener(e -> {
+            DatosCreacionPartida datos = FrmCrearPartida.solicitarDatos();
+            if (datos != null && controlador != null) {
+                controlador.crearPartida(datos);
+            }
+        });
+        btnSolicitarInicio.addActionListener(e -> {
+            if (controlador != null) {
+                controlador.solicitarInicio();
+            }
+        });
+        btnAceptarInicio.addActionListener(e -> {
+            if (controlador != null) {
+                controlador.confirmarInicio(true);
+            }
+        });
+        btnRechazarInicio.addActionListener(e -> {
+            if (controlador != null) {
+                controlador.confirmarInicio(false);
+            }
+        });
+        btnAceptarUnion.addActionListener(e -> responderSolicitudUnion(true));
+        btnRechazarUnion.addActionListener(e -> responderSolicitudUnion(false));
+        actualizarAccionesSala(null);
     }
 
     public void setHabilitarBotonLanzar(boolean habilitar) {
@@ -103,6 +161,43 @@ public class PanelControles extends JPanel {
 
     public void setEstado(String estado) {
         etiquetaEstado.setText(estado);
+    }
+
+    public void actualizarAccionesSala(IModeloLectura modelo) {
+        modeloActual = modelo;
+        boolean conectado = modelo != null && modelo.isConexionActiva();
+        boolean registrado = modelo != null && modelo.isJugadorRegistrado();
+        boolean solicitudEnviada = modelo != null && modelo.isSolicitudUnionEnviada();
+        btnUnirse.setVisible(conectado && modelo.puedeSolicitarUnion());
+        btnUnirse.setEnabled(!solicitudEnviada);
+        btnUnirse.setText(solicitudEnviada ? "Solicitud enviada..." : "Solicitar unirse");
+        btnCrear.setVisible(conectado && modelo.puedeCrearPartida());
+        btnSolicitarInicio.setVisible(conectado && registrado && modelo.puedeSolicitarInicio());
+        boolean puedeConfirmar = conectado && registrado && modelo.isConfirmacionPendienteLocal();
+        btnAceptarInicio.setVisible(puedeConfirmar);
+        btnRechazarInicio.setVisible(puedeConfirmar);
+        boolean puedeResolverUnion = conectado
+                && modelo.isSolicitudUnionPendiente()
+                && modelo.getIdJugadorLocal() == modelo.getIdAnfitrion();
+        btnAceptarUnion.setVisible(puedeResolverUnion);
+        btnRechazarUnion.setVisible(puedeResolverUnion);
+        btnAceptarUnion.setText("Aceptar solicitud");
+        panelAccionesSala.setVisible(
+                btnUnirse.isVisible()
+                || btnCrear.isVisible()
+                || btnSolicitarInicio.isVisible()
+                || puedeConfirmar
+                || puedeResolverUnion);
+        revalidate();
+        repaint();
+    }
+
+    private void responderSolicitudUnion(boolean aceptar) {
+        if (controlador != null && modeloActual != null) {
+            controlador.responderSolicitudUnion(
+                    modeloActual.getIdSolicitudUnion(),
+                    aceptar);
+        }
     }
 
     private class ComponenteDado extends JPanel {

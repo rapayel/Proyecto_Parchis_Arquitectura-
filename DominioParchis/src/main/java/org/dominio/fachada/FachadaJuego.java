@@ -41,8 +41,16 @@ public class FachadaJuego implements IFachadaJuego {
 
     @Override
     public PartidaCreadaDTO crearPartida(CrearPartidaDTO dto) {
+        return crearPartida(dto, numeroJugadores);
+    }
+
+    @Override
+    public PartidaCreadaDTO crearPartida(CrearPartidaDTO dto, int numeroJugadores) {
         if (dto == null) {
             throw new IllegalArgumentException("La configuración de la partida es obligatoria.");
+        }
+        if (numeroJugadores < 2 || numeroJugadores > 4) {
+            throw new IllegalArgumentException("La partida requiere entre 2 y 4 jugadores.");
         }
         if (dto.getFichasPorJugador() < 3 || dto.getFichasPorJugador() > 6
                 || dto.getCasillasSegurasPorAla() < 1 || dto.getCasillasSegurasPorAla() > 5
@@ -52,6 +60,7 @@ public class FachadaJuego implements IFachadaJuego {
         if (tablero != null) {
             throw new IllegalStateException("La partida ya fue creada.");
         }
+        this.numeroJugadores = numeroJugadores;
 
         List<Jugador> jugadores = new ArrayList<>();
         for (int idJugador = 1; idJugador <= numeroJugadores; idJugador++) {

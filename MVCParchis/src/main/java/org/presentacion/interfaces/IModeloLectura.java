@@ -43,4 +43,19 @@ public interface IModeloLectura {
     String getMensajeEstado();
     String getMensajeError();
     long getVersionMensajeError();
+    boolean isJugadorRegistrado();
+    boolean isSolicitudUnionEnviada();
+    boolean isConfigurada();
+    int getIdAnfitrion();
+    boolean isSolicitudUnionPendiente();
+    int getIdSolicitudUnion();
+    boolean isInicioPendiente();
+    int getSolicitanteInicio();
+    boolean isConfirmacionPendienteLocal();
+    boolean puedeCrearPartida();
+    boolean puedeSolicitarUnion();
+    boolean puedeSolicitarInicio();
+    String getNombreJugador(int idJugador);
+    int getAvatarJugador(int idJugador);
+    int getColorJugador(int idJugador);
 }
