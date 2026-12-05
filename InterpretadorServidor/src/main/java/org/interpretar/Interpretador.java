@@ -28,6 +28,7 @@ public class Interpretador {
     private final Consumer<byte[]> difusor;
     private final BiConsumer<Integer, byte[]> enviadorDeErrores;
     private final Consumer<PartidaCreadaDTO> partidaCreada;
+    private final Runnable notificarPartidaIniciada;
     private final int capacidad;
     private final String[] nombres;
     private final int[] avatares;
@@ -66,16 +67,30 @@ public class Interpretador {
             BiConsumer<Integer, byte[]> enviadorDeErrores,
             Consumer<PartidaCreadaDTO> partidaCreada,
             int capacidad) {
+        this(juego, difusor, enviadorDeErrores, partidaCreada, capacidad, () -> {});
+    }
+
+    public Interpretador(
+            IFachadaJuego juego,
+            Consumer<byte[]> difusor,
+            BiConsumer<Integer, byte[]> enviadorDeErrores,
+            Consumer<PartidaCreadaDTO> partidaCreada,
+            int capacidad,
+            Runnable notificarPartidaIniciada) {
         if (juego == null || difusor == null || enviadorDeErrores == null) {
             throw new IllegalArgumentException("La fachada y los canales de respuesta son obligatorios.");
         }
         if (capacidad < 2 || capacidad > 4) {
             throw new IllegalArgumentException("La sala debe admitir entre 2 y 4 jugadores.");
         }
+        if (notificarPartidaIniciada == null) {
+            throw new IllegalArgumentException("El notificador de inicio de partida es obligatorio.");
+        }
         this.juego = juego;
         this.difusor = difusor;
         this.enviadorDeErrores = enviadorDeErrores;
         this.partidaCreada = partidaCreada;
+        this.notificarPartidaIniciada = notificarPartidaIniciada;
         this.capacidad = capacidad;
         this.nombres = new String[capacidad];
         this.avatares = new int[capacidad];
@@ -270,7 +285,8 @@ public class Interpretador {
             throw new IllegalArgumentException("El nombre contiene caracteres no permitidos.");
         }
         if (perfil.getAvatarId() < 1 || perfil.getAvatarId() > 12
-                || perfil.getColorId() < 1 || perfil.getColorId() > 12) {
+                || perfil.getColorId() < 1
+                || perfil.getColorId() > UnirsePartidaDTO.MAX_COLOR_ID) {
             throw new IllegalArgumentException("El avatar o color seleccionado no es válido.");
         }
         for (int i = 0; i < capacidad; i++) {
@@ -374,6 +390,7 @@ public class Interpretador {
             throw new IllegalStateException("Se necesitan al menos dos jugadores para iniciar.");
         }
         PartidaCreadaDTO creada = juego.crearPartida(configuracionPartida, participantes);
+        notificarPartidaIniciada.run();
         if (partidaCreada != null) {
             partidaCreada.accept(creada);
         }

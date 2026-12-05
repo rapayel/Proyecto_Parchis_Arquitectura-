@@ -1,5 +1,7 @@
 package org.presentacion.mvc;
 
+import org.dtos.UnirsePartidaDTO;
+
 public final class PerfilJugador {
     private final String nombre;
     private final int avatarId;
@@ -9,7 +11,8 @@ public final class PerfilJugador {
         if (nombre == null || nombre.trim().isEmpty() || nombre.trim().length() > 24) {
             throw new IllegalArgumentException("El nombre debe contener entre 1 y 24 caracteres.");
         }
-        if (avatarId < 1 || avatarId > 12 || colorId < 1 || colorId > 12) {
+        if (avatarId < 1 || avatarId > 12
+                || colorId < 1 || colorId > UnirsePartidaDTO.MAX_COLOR_ID) {
             throw new IllegalArgumentException("El avatar o color seleccionado no es válido.");
         }
         this.nombre = nombre.trim();

@@ -27,6 +27,7 @@ public class ServidorTCP implements Subject, Runnable {
     private final List<ClienteConectado> clientes = new CopyOnWriteArrayList<>();
     private volatile boolean activo;
     private volatile boolean partidaIniciada;
+    private boolean registroCerrado;
     private volatile ServerSocket serverSocket;
     private ContextoConexion contextoActual;
     private ExecutorService hilosClientes;
@@ -93,6 +94,10 @@ public class ServidorTCP implements Subject, Runnable {
         return clientes.size();
     }
 
+    public synchronized void marcarPartidaIniciada() {
+        registroCerrado = true;
+    }
+
     public void enviarATodos(byte[] bytes) {
         validarMensaje(bytes);
         for (ClienteConectado cliente : clientes) {
@@ -143,7 +148,8 @@ public class ServidorTCP implements Subject, Runnable {
     private void aceptarCliente(Socket socket) {
         int idJugador = asignarIdJugador();
         if (idJugador == -1) {
-            System.err.println("[ServidorTCP] Se rechazó una conexión: la sala está completa.");
+            System.err.println("[ServidorTCP] Se rechazó una conexión: la sala está completa "
+                    + "o la partida ya inició.");
             cerrarSocket(socket);
             return;
         }
@@ -244,6 +250,9 @@ public class ServidorTCP implements Subject, Runnable {
     }
 
     private synchronized int asignarIdJugador() {
+        if (registroCerrado) {
+            return -1;
+        }
         for (int i = 0; i < idsAsignados.length; i++) {
             if (!idsAsignados[i]) {
                 idsAsignados[i] = true;

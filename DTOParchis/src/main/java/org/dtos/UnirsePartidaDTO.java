@@ -2,6 +2,7 @@ package org.dtos;
 
 public final class UnirsePartidaDTO implements IDTO {
     private static final long serialVersionUID = 1L;
+    public static final int MAX_COLOR_ID = 32;
 
     private final String nombre;
     private final int avatarId;

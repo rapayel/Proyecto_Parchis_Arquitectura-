@@ -55,7 +55,8 @@ public final class InterpretadorServidor {
                     configuracion[1] = creada.getCasillasSegurasPorAla();
                     configuracion[2] = creada.getNumeroSalidaDado();
                 },
-                numeroJugadores
+                numeroJugadores,
+                servidor::marcarPartidaIniciada
         );
         servidor.addObserver(new Receptor(interpretador::procesarEntrada));
         Runtime.getRuntime().addShutdownHook(new Thread(servidor::detener, "Detener-ServidorTCP"));

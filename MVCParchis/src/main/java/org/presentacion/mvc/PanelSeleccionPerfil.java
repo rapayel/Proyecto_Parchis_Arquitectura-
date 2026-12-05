@@ -15,9 +15,11 @@ public final class PanelSeleccionPerfil extends JPanel {
     public PanelSeleccionPerfil() {
         super(new GridLayout(3, 2, 8, 8));
         Integer[] avatares = new Integer[12];
-        String[] colores = new String[12];
-        for (int i = 0; i < 12; i++) {
+        String[] colores = new String[ColoresPerfil.cantidad()];
+        for (int i = 0; i < avatares.length; i++) {
             avatares[i] = i + 1;
+        }
+        for (int i = 0; i < colores.length; i++) {
             colores[i] = ColoresPerfil.nombre(i + 1);
         }
         avatar = new JComboBox<>(avatares);
@@ -36,7 +38,7 @@ public final class PanelSeleccionPerfil extends JPanel {
             }
         });
         avatar.setSelectedIndex((int) (Math.random() * 12));
-        color.setSelectedIndex((int) (Math.random() * 12));
+        color.setSelectedIndex((int) (Math.random() * ColoresPerfil.cantidad()));
         add(new JLabel("Nombre:"));
         add(nombre);
         add(new JLabel("Avatar:"));
