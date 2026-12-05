@@ -1,6 +1,7 @@
 org\dtos\ResultadoLanzarDadoDTO.class
 org\dtos\ConfirmarInicioDTO.class
 org\dtos\SolicitarInicioDTO.class
+org\dtos\ClasificacionFinalDTO.class
 org\dtos\ResultadoSolicitudUnionDTO.class
 org\dtos\ConsultarSalaDTO.class
 org\dtos\AsignacionJugadorDTO.class

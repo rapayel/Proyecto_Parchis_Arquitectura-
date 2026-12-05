@@ -9,6 +9,7 @@ import java.util.List;
 import org.dominio.entidades.Ficha;
 import org.dominio.entidades.Jugador;
 import org.dtos.CrearPartidaDTO;
+import org.dtos.ClasificacionFinalDTO;
 import org.dtos.PartidaCreadaDTO;
 import org.dtos.ResultadoLanzarDadoDTO;
 import org.dtos.SeleccionarFichaDTO;
@@ -117,5 +118,18 @@ public class FachadaJuego implements IFachadaJuego {
                 res.cambioTurno(),
                 res.esGanador()
         );
+    }
+
+    @Override
+    public ClasificacionFinalDTO obtenerClasificacionFinal() {
+        List<Jugador> jugadoresClasificados = tablero.obtenerClasificacionFinal();
+        int[] idsPorPuesto = new int[jugadoresClasificados.size()];
+        int[] puntosPorPuesto = new int[jugadoresClasificados.size()];
+        for (int i = 0; i < jugadoresClasificados.size(); i++) {
+            Jugador jugador = jugadoresClasificados.get(i);
+            idsPorPuesto[i] = jugador.getId();
+            puntosPorPuesto[i] = jugador.getPuntos();
+        }
+        return new ClasificacionFinalDTO(idsPorPuesto, puntosPorPuesto);
     }
 }

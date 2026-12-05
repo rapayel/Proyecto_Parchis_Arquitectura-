@@ -5,6 +5,7 @@
 package org.dominio.entidades;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
@@ -13,6 +14,9 @@ import java.util.Random;
  * @author Equipo 1
  */
 public class Tablero {
+    private static final int PUNTOS_POR_FICHA_EN_META = 10;
+    private static final int PUNTOS_POR_CAPTURA = 5;
+
     private List<Jugador> jugadores;
     private List<Casilla> casillas;
     private int jugadorTurno;
@@ -111,6 +115,31 @@ public class Tablero {
     public Jugador getJugadorTurnoActual() {
         if (jugadores.isEmpty()) return null;
         return jugadores.get(jugadorTurno);
+    }
+
+    public List<Jugador> obtenerClasificacionFinal() {
+        if (ganador == null) {
+            throw new IllegalStateException("La partida todavía no tiene un ganador.");
+        }
+
+        List<Jugador> clasificacion = new ArrayList<>(jugadores);
+        clasificacion.remove(ganador);
+        clasificacion.sort((primero, segundo) -> {
+            int comparacionPuntos = Integer.compare(segundo.getPuntos(), primero.getPuntos());
+            if (comparacionPuntos != 0) {
+                return comparacionPuntos;
+            }
+
+            int comparacionProgreso = Integer.compare(
+                    progresoTotal(segundo),
+                    progresoTotal(primero));
+            if (comparacionProgreso != 0) {
+                return comparacionProgreso;
+            }
+            return Integer.compare(primero.getId(), segundo.getId());
+        });
+        clasificacion.add(0, ganador);
+        return Collections.unmodifiableList(clasificacion);
     }
 
     public ResultadoLanzarDadoDominio lanzarDado(int idJugador) {
@@ -278,7 +307,10 @@ public class Tablero {
             casillas.get(posOrigen - 1).retirarFicha(ficha);
         }
 
-        ficha.avanzarORebotar(pasos, limiteMetaJugador);
+        boolean llegoAMeta = ficha.avanzarORebotar(pasos, limiteMetaJugador);
+        if (llegoAMeta) {
+            jugador.agregarPuntos(PUNTOS_POR_FICHA_EN_META);
+        }
 
         if (casillaDestino != null) {
             casillaDestino.agregarFicha(ficha);
@@ -323,7 +355,16 @@ public class Tablero {
         }
         casilla.retirarFicha(fichaRival);
         fichaRival.regresarASalida();
+        jugador.agregarPuntos(PUNTOS_POR_CAPTURA);
         return fichaRival;
+    }
+
+    private int progresoTotal(Jugador jugador) {
+        int progreso = 0;
+        for (Ficha ficha : jugador.getFichas()) {
+            progreso += ficha.getProgreso();
+        }
+        return progreso;
     }
 
     private void cambiarTurno() {

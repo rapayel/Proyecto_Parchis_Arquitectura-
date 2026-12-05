@@ -16,4 +16,5 @@ public interface IFachadaJuego {
             int numeroJugadores);
     public ResultadoLanzarDadoDTO lanzarDado(LanzarDadoDTO dto);
     public ResultadoSeleccionarFichaDTO seleccionarFicha(SeleccionarFichaDTO dto);
+    public ClasificacionFinalDTO obtenerClasificacionFinal();
 }

@@ -9,6 +9,7 @@ import java.io.UncheckedIOException;
 import java.io.ObjectInputFilter;
 import org.dtos.IDTO;
 import org.dtos.AsignacionJugadorDTO;
+import org.dtos.ClasificacionFinalDTO;
 import org.dtos.EstadoSalaDTO;
 import org.dtos.ErrorJuegoDTO;
 import org.dtos.ResultadoSolicitudUnionDTO;
@@ -55,6 +56,7 @@ public final class CodeDesc {
                 }
                 if (tipo == String.class
                         || tipo == AsignacionJugadorDTO.class
+                        || tipo == ClasificacionFinalDTO.class
                         || tipo == EstadoSalaDTO.class
                         || tipo == ErrorJuegoDTO.class
                         || tipo == ResultadoSolicitudUnionDTO.class

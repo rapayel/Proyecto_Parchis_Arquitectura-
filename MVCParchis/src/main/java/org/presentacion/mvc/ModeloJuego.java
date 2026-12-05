@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import javax.swing.SwingUtilities;
 import org.dtos.AsignacionJugadorDTO;
+import org.dtos.ClasificacionFinalDTO;
 import org.dtos.EstadoSalaDTO;
 import org.dtos.ErrorJuegoDTO;
 import org.dtos.IDTO;
@@ -25,6 +26,8 @@ public class ModeloJuego implements IModeloLectura {
     private int idJugadorTurnoActual = 1;
     private int idJugadorUltimaJugada = -1;
     private int idJugadorGanador = -1;
+    private int[] idsClasificacionFinal = new int[0];
+    private int[] puntosClasificacionFinal = new int[0];
     private int idFichaSeleccionada = -1;
     private int posicionFicha = -1;
     private int idFichaRegresada = -1;
@@ -77,6 +80,8 @@ public class ModeloJuego implements IModeloLectura {
             aplicarResultadoDado(resultado);
         } else if (dto instanceof ResultadoSeleccionarFichaDTO resultado) {
             aplicarResultadoSeleccion(resultado);
+        } else if (dto instanceof ClasificacionFinalDTO clasificacion) {
+            aplicarClasificacionFinal(clasificacion);
         } else {
             throw new IllegalArgumentException("Tipo de respuesta no reconocido.");
         }
@@ -250,6 +255,28 @@ public class ModeloJuego implements IModeloLectura {
         }
     }
 
+    private void aplicarClasificacionFinal(ClasificacionFinalDTO clasificacion) {
+        int[] nuevosIds = clasificacion.getIdsPorPuesto();
+        int[] nuevosPuntos = clasificacion.getPuntosPorPuesto();
+        if (!juegoTerminado
+                || nuevosIds.length != numeroJugadores
+                || nuevosPuntos.length != numeroJugadores
+                || nuevosIds[0] != idJugadorGanador) {
+            throw new IllegalArgumentException("El servidor envió una clasificación final inválida.");
+        }
+        boolean[] jugadoresIncluidos = new boolean[numeroJugadores];
+        for (int i = 0; i < nuevosIds.length; i++) {
+            int idJugador = nuevosIds[i];
+            if (idJugador < 1 || idJugador > numeroJugadores
+                    || jugadoresIncluidos[idJugador - 1] || nuevosPuntos[i] < 0) {
+                throw new IllegalArgumentException("El servidor envió una clasificación final inválida.");
+            }
+            jugadoresIncluidos[idJugador - 1] = true;
+        }
+        idsClasificacionFinal = nuevosIds;
+        puntosClasificacionFinal = nuevosPuntos;
+    }
+
     private void validarJugadorEnPartida(int idJugador) {
         if (!partidaIniciada || idJugador < 1 || idJugador > numeroJugadores) {
             throw new IllegalStateException("Se recibió una jugada antes de iniciar la partida o de un jugador inválido.");
@@ -393,6 +420,10 @@ public class ModeloJuego implements IModeloLectura {
     public synchronized boolean isJuegoTerminado() { return juegoTerminado; }
     @Override
     public synchronized int getIdJugadorGanador() { return idJugadorGanador; }
+    @Override
+    public synchronized int[] getIdsClasificacionFinal() { return idsClasificacionFinal.clone(); }
+    @Override
+    public synchronized int[] getPuntosClasificacionFinal() { return puntosClasificacionFinal.clone(); }
     @Override
     public synchronized int getIdJugadorLocal() { return idJugadorLocal; }
     @Override

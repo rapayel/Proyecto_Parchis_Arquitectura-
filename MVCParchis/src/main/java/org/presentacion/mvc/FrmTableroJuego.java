@@ -152,11 +152,27 @@ public class FrmTableroJuego extends JFrame implements Observador {
             );
         }
         panelTablero.setJuegoTerminado(modelo.isJuegoTerminado());
-        if (modelo.isJuegoTerminado() && !mensajeGanadorMostrado) {
+        int[] idsClasificacion = modelo.getIdsClasificacionFinal();
+        int[] puntosClasificacion = modelo.getPuntosClasificacionFinal();
+        if (modelo.isJuegoTerminado()
+                && idsClasificacion.length > 0
+                && !mensajeGanadorMostrado) {
             mensajeGanadorMostrado = true;
+            StringBuilder mensajeFinal = new StringBuilder()
+                    .append("¡")
+                    .append(modelo.getNombreJugador(modelo.getIdJugadorGanador()))
+                    .append(" ganó la partida!\n\nClasificación final:\n");
+            for (int i = 0; i < idsClasificacion.length; i++) {
+                mensajeFinal.append(i + 1)
+                        .append(". ")
+                        .append(modelo.getNombreJugador(idsClasificacion[i]))
+                        .append(" — ")
+                        .append(puntosClasificacion[i])
+                        .append(" puntos\n");
+            }
             JOptionPane.showMessageDialog(
                     this,
-                    "¡" + modelo.getNombreJugador(modelo.getIdJugadorGanador()) + " ganó la partida!",
+                    mensajeFinal.toString(),
                     "Fin de la partida",
                     JOptionPane.INFORMATION_MESSAGE
             );

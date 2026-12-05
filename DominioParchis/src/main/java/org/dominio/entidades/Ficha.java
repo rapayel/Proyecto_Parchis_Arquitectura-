@@ -109,6 +109,10 @@ public class Ficha {
         return posicion;
     }
 
+    public int getProgreso() {
+        return progreso;
+    }
+
     public Estado getEstado() {
         return estado;
     }

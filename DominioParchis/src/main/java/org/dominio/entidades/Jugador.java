@@ -17,6 +17,7 @@ public class Jugador {
     private String nombre;
     private String avatar;
     private List<Ficha> fichas;
+    private int puntos;
 
     public Jugador(int id, String nombre, String avatar, List<Ficha> fichas) {
         if (fichas == null || fichas.isEmpty()) {
@@ -103,5 +104,16 @@ public class Jugador {
 
     public String getPerfilCompleto() {
         return nombre + " (" + avatar + ")";
+    }
+
+    public int getPuntos() {
+        return puntos;
+    }
+
+    public void agregarPuntos(int puntos) {
+        if (puntos < 0) {
+            throw new IllegalArgumentException("Los puntos agregados no pueden ser negativos.");
+        }
+        this.puntos = Math.addExact(this.puntos, puntos);
     }
 }

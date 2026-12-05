@@ -6,6 +6,7 @@ import java.util.function.Consumer;
 import org.code_desc.CodeDesc;
 import org.dominio.fachada.IFachadaJuego;
 import org.dtos.ConfirmarInicioDTO;
+import org.dtos.ClasificacionFinalDTO;
 import org.dtos.ConsultarSalaDTO;
 import org.dtos.CrearPartidaDTO;
 import org.dtos.ErrorJuegoDTO;
@@ -138,7 +139,12 @@ public class Interpretador {
             } else if (solicitud instanceof SeleccionarFichaDTO seleccionarFicha) {
                 validarJugadorAsignado(idJugadorAsignado, seleccionarFicha.getIdJugador());
                 validarPartidaIniciada();
-                difundir(juego.seleccionarFicha(seleccionarFicha));
+                ResultadoSeleccionarFichaDTO resultado = juego.seleccionarFicha(seleccionarFicha);
+                difundir(resultado);
+                if (resultado.isGanador()) {
+                    ClasificacionFinalDTO clasificacion = juego.obtenerClasificacionFinal();
+                    difundir(clasificacion);
+                }
             } else {
                 throw new IllegalArgumentException(
                         "Tipo de DTO de solicitud no soportado: " + solicitud.getClass().getName());

@@ -32,6 +32,8 @@ public interface IModeloLectura {
     int getIdFichaCapturada();
     boolean isJuegoTerminado();
     int getIdJugadorGanador();
+    int[] getIdsClasificacionFinal();
+    int[] getPuntosClasificacionFinal();
     int getIdJugadorLocal();
     int getNumeroJugadores();
     int getFichasPorJugador();
