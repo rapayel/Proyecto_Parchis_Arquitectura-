@@ -57,9 +57,7 @@ public final class MainJuego {
         }
         String ruta = "/avatar" + avatarId + ".jpg";
         try {
-            if (avatarId <= 4) {
-                AVATARES[indice] = ImageIO.read(MainJuego.class.getResource(ruta));
-            }
+            AVATARES[indice] = ImageIO.read(MainJuego.class.getResource(ruta));
         } catch (IOException | IllegalArgumentException e) {
             System.err.println("No se pudo cargar " + ruta + "; se usará un avatar generado.");
         } finally {
