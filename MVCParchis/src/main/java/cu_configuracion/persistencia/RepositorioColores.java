@@ -1,7 +1,7 @@
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  */
-package persistencia;
+package cu_configuracion.persistencia;
 
 import entidades.Color;
 import java.io.IOException;
@@ -9,7 +9,6 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Properties;
@@ -22,7 +21,7 @@ import java.util.Properties;
  */
 public class RepositorioColores {
 
-    private static final Path RUTA = Paths.get("datos", "colores.properties");
+    private static final Path RUTA = RutaDatos.archivo("colores.properties");
     private static final int CANTIDAD_JUGADORES = 4;
 
     public boolean guardar(List<Color> colores) {

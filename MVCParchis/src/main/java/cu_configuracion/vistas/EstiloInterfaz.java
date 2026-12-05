@@ -11,7 +11,10 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Image;
 import java.awt.RenderingHints;
+import java.net.MalformedURLException;
 import java.net.URI;
+import java.net.URISyntaxException;
+import java.net.URL;
 import java.util.HashMap;
 import java.util.Map;
 import javax.swing.BorderFactory;
@@ -40,7 +43,7 @@ public final class EstiloInterfaz {
     }
 
     private static Image cargarFondo() {
-        java.net.URL url = EstiloInterfaz.class.getResource("/images/fondoparchis.png");
+        URL url = EstiloInterfaz.class.getResource("/fondoparchis.png");
         return url == null ? null : new ImageIcon(url).getImage();
     }
 
@@ -128,8 +131,12 @@ public final class EstiloInterfaz {
         if (enCache != null) {
             return enCache;
         }
+        URL url = resolverUrl(urlImagen);
+        if (url == null) {
+            return null;
+        }
         try {
-            ImageIcon original = new ImageIcon(new URI(urlImagen).toURL());
+            ImageIcon original = new ImageIcon(url);
             int ancho = original.getIconWidth();
             int alto = original.getIconHeight();
             if (ancho <= 0 || alto <= 0) {
@@ -141,6 +148,27 @@ public final class EstiloInterfaz {
             ICONOS.put(clave, escalado);
             return escalado;
         } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /**
+     * acepta tanto rutas de recursos ("/avatar.png" o "avatar.png") como URLs
+     * completas ("file:/.../avatar.png"), para que las imagenes sigan cargando
+     * aunque cambie la ubicacion del proyecto
+     */
+    private static URL resolverUrl(String ruta) {
+        if (ruta == null || ruta.isBlank()) {
+            return null;
+        }
+        String recurso = ruta.startsWith("/") ? ruta : "/" + ruta;
+        URL url = EstiloInterfaz.class.getResource(recurso);
+        if (url != null) {
+            return url;
+        }
+        try {
+            return new URI(ruta).toURL();
+        } catch (URISyntaxException | MalformedURLException e) {
             return null;
         }
     }

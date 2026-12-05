@@ -1,14 +1,13 @@
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  */
-package persistencia;
+package cu_configuracion.persistencia;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.Properties;
 
 /**
@@ -21,7 +20,7 @@ import java.util.Properties;
  */
 public class RepositorioPerfil {
 
-    private static final Path RUTA = Paths.get("datos", "perfil.properties");
+    private static final Path RUTA = RutaDatos.archivo("perfil.properties");
 
     //datos del usuario
     public record DatosPerfil(String username, int idAvatar) {

@@ -10,9 +10,9 @@ import entidades.Color;
 import java.util.List;
 import modelos.ColoresJuego;
 import modelos.PerfilJugador;
-import persistencia.RepositorioColores;
-import persistencia.RepositorioPerfil;
-import persistencia.RepositorioPerfil.DatosPerfil;
+import cu_configuracion.persistencia.RepositorioColores;
+import cu_configuracion.persistencia.RepositorioPerfil;
+import cu_configuracion.persistencia.RepositorioPerfil.DatosPerfil;
 
 /**
  *

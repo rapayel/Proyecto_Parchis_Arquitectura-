@@ -3,11 +3,17 @@
  */
 package entidades;
 
+import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Catalogo de avatares disponibles ("habra varios avatares" en el UML).
+ *
+ * Las imagenes se cargan como recursos del classpath: estan en
+ * src/main/resources, en la raiz, no en una carpeta "images". Asi funcionan
+ * tanto al ejecutar desde NetBeans como desde un jar, sin depender de la
+ * ruta en la que este el proyecto.
  *
  * @author Edgar Urias
  */
@@ -18,16 +24,26 @@ public class CatalogoAvatares {
     public CatalogoAvatares() {
         this.avatares = new ArrayList<>();
         //crear los avatares del catalogo
-        Avatar basico = new Avatar(1, String.valueOf(getClass().getResource("/images/sinAvatar.png")), "Por defecto");
-        Avatar gato = new Avatar(2, String.valueOf(getClass().getResource("/images/gato_burlon.png")), "Gato Burlón");
-        Avatar perro = new Avatar(3, String.valueOf(getClass().getResource("/images/perroBombilla.png")), "Perro Brillante");
-        Avatar nutria = new Avatar(4, String.valueOf(getClass().getResource("/images/nutriaTiburon.png")), "Nutria Cosplayer");
-        
+        Avatar basico = new Avatar(1, ruta("sinAvatar.png"), "Por defecto");
+        Avatar gato = new Avatar(2, ruta("gato_burlon.png"), "Gato Burlón");
+        Avatar perro = new Avatar(3, ruta("perroBombilla.png"), "Perro Brillante");
+        Avatar nutria = new Avatar(4, ruta("nutriaTiburon.png"), "Nutria Cosplayer");
+
         avatares.add(basico);
         avatares.add(gato);
         avatares.add(perro);
         avatares.add(nutria);
         // agregar avatares aqui
+    }
+
+    /** Devuelve la URL del recurso, o null si el archivo no esta en el classpath. */
+    private static String ruta(String nombreArchivo) {
+        URL url = CatalogoAvatares.class.getResource("/" + nombreArchivo);
+        if (url == null) {
+            System.err.println("No se encontró la imagen del avatar: " + nombreArchivo);
+            return null;
+        }
+        return url.toExternalForm();
     }
 
     // lso ids del catalogo empiezan en 1 y las listas de java en 0

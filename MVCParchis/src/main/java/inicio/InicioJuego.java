@@ -5,25 +5,21 @@ import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 
 /**
- * Punto de entrada de la pantalla de inicio.
+ * punto de entrada de la pantalla de inicio
  *
- * Aquí se inyectan las implementaciones de los casos de uso. Mientras se
- * añaden, se usan acciones temporales que muestran un aviso; al incorporarlos
- * basta con sustituir esas expresiones lambda por las instancias reales, sin
- * modificar la vista ni el controlador.
+ * aquí se inyectan las implementaciones de los casos de uso, en lo que se
+ * agregan le puse un mensajito
  */
 public final class InicioJuego {
-    
-    private static ControladorConfiguracion c;
-    
+
     private InicioJuego() {
-        this.c = new ControladorConfiguracion();
     }
 
     public static void main(String[] args) {
+        ControladorConfiguracion configPerfil = new ControladorConfiguracion();
         SwingUtilities.invokeLater(() -> {
             ControladorInicio controlador = new ControladorInicio(
-                    () -> c.abrirConfigJugador(),
+                    configPerfil::abrirConfigJugador,
                     () -> avisoTemporal("Unirse a partida"),
                     () -> avisoTemporal("Crear partida"),
                     () -> System.exit(0));
@@ -31,6 +27,7 @@ public final class InicioJuego {
         });
     }
 
+    //borra esto cuando ya implementes el ultimo cu
     private static void avisoTemporal(String casoUso) {
         JOptionPane.showMessageDialog(
                 null,
