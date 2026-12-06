@@ -4,10 +4,15 @@ import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import javax.swing.SwingUtilities;
 import org.dtos.AsignacionJugadorDTO;
+import org.dtos.ClasificacionFinalDTO;
+import org.dtos.EstadoSalaDTO;
 import org.dtos.ErrorJuegoDTO;
 import org.dtos.IDTO;
+import org.dtos.PartidaCreadaDTO;
+import org.dtos.ResultadoSolicitudUnionDTO;
 import org.dtos.ResultadoLanzarDadoDTO;
 import org.dtos.ResultadoSeleccionarFichaDTO;
+import org.dtos.SolicitudUnionDTO;
 import org.dtos.resIniciarPartidaDTO;
 import org.dtos.solicitudConfirmacionDTO;
 import org.presentacion.interfaces.IModeloLectura;
@@ -16,10 +21,15 @@ import org.presentacion.interfaces.Observador;
 public class ModeloJuego implements IModeloLectura {
     private final List<Observador> observadores = new CopyOnWriteArrayList<>();
     private int numeroJugadores;
+    private int fichasPorJugador = 4;
+    private int casillasSegurasPorAla = 1;
+    private int numeroSalidaDado = 5;
     private int idJugadorLocal = -1;
     private int idJugadorTurnoActual = 1;
     private int idJugadorUltimaJugada = -1;
     private int idJugadorGanador = -1;
+    private int[] idsClasificacionFinal = new int[0];
+    private int[] puntosClasificacionFinal = new int[0];
     private int idFichaSeleccionada = -1;
     private int posicionFicha = -1;
     private int idFichaRegresada = -1;
@@ -40,17 +50,41 @@ public class ModeloJuego implements IModeloLectura {
     private String mensajeEstado = "Conectando con el servidor...";
     private String mensajeError = "";
     private long versionMensajeError;
+    private String[] nombresJugadores = new String[0];
+    private int[] avataresJugadores = new int[0];
+    private int[] coloresJugadores = new int[0];
+    private int[] votosInicio = new int[0];
+    private boolean configurada;
+    private boolean inicioPendiente;
+    private boolean solicitudUnionPendiente;
+    private boolean solicitudUnionEnviada;
+    private int idAnfitrion;
+    private int idSolicitudUnion;
+    private String nombreSolicitudUnion = "";
+    private int avatarSolicitudUnion;
+    private int colorSolicitudUnion;
+    private int solicitanteInicio;
     private int versionSolicitudConfirmacion;
 
     public synchronized void recibirDTO(IDTO dto) {
         if (dto instanceof AsignacionJugadorDTO asignacion) {
             aplicarAsignacion(asignacion);
+        } else if (dto instanceof PartidaCreadaDTO creada) {
+            aplicarConfiguracionPartida(creada);
+        } else if (dto instanceof EstadoSalaDTO estadoSala) {
+            aplicarEstadoSala(estadoSala);
+        } else if (dto instanceof SolicitudUnionDTO solicitudUnion) {
+            aplicarSolicitudUnion(solicitudUnion);
+        } else if (dto instanceof ResultadoSolicitudUnionDTO resultadoUnion) {
+            aplicarResultadoSolicitudUnion(resultadoUnion);
         } else if (dto instanceof ErrorJuegoDTO error) {
             registrarErrorJuego(error.getMensaje());
         } else if (dto instanceof ResultadoLanzarDadoDTO resultado) {
             aplicarResultadoDado(resultado);
         } else if (dto instanceof ResultadoSeleccionarFichaDTO resultado) {
             aplicarResultadoSeleccion(resultado);
+        } else if (dto instanceof ClasificacionFinalDTO clasificacion) {
+            aplicarClasificacionFinal(clasificacion);
         } else if (dto instanceof solicitudConfirmacionDTO solicitud) {
             aplicarSolicitudConfirmacion(solicitud);
         } else if (dto instanceof resIniciarPartidaDTO inicio) {
@@ -61,26 +95,17 @@ public class ModeloJuego implements IModeloLectura {
         notificarEnEdt();
     }
 
-    private void aplicarAsignacion(AsignacionJugadorDTO asignacion) {
-        if (asignacion.getNumeroJugadores() < 1 || asignacion.getNumeroJugadores() > 4
-                || asignacion.getIdJugador() < 1
-                || asignacion.getIdJugador() > 4) {
-            throw new IllegalArgumentException("El servidor envió una asignación de jugador inválida.");
-        }
-        if (idJugadorLocal != -1 && idJugadorLocal != asignacion.getIdJugador()) {
-            throw new IllegalStateException("El servidor cambió el jugador asignado a esta conexión.");
-        }
-
-        numeroJugadores = asignacion.getNumeroJugadores();
-        idJugadorLocal = asignacion.getIdJugador();
-        partidaIniciada = asignacion.isPartidaIniciada();
-        mensajeEstado = partidaIniciada
-                ? "Partida iniciada"
-                : "Esperando a que se conecten los demás jugadores...";
+    private void aplicarConfiguracionPartida(PartidaCreadaDTO creada) {
+        fichasPorJugador = creada.getFichasPorJugador();
+        casillasSegurasPorAla = creada.getCasillasSegurasPorAla();
+        numeroSalidaDado = creada.getNumeroSalidaDado();
+        numeroJugadores = creada.getNumeroJugadores();
+        configurada = true;
+        mensajeEstado = "Partida configurada. Esperando jugadores...";
     }
 
     private void aplicarSolicitudConfirmacion(solicitudConfirmacionDTO solicitud) {
-        // El administrador ya confirmó al pulsar "Iniciar partida"
+        // El administrador ya confirmó al pulsar "Iniciar partida";
         // los demás jugadores deben ver el diálogo de "Listo".
         if (idJugadorLocal <= 0 || solicitud.getIdJugadorAdmin() == idJugadorLocal) {
             return;
@@ -94,7 +119,6 @@ public class ModeloJuego implements IModeloLectura {
             registrarErrorJuego(inicio.getMensaje());
             return;
         }
-
         partidaIniciada = true;
         if (inicio.getNumeroJugadores() >= 2 && inicio.getNumeroJugadores() <= 4) {
             numeroJugadores = inicio.getNumeroJugadores();
@@ -107,6 +131,114 @@ public class ModeloJuego implements IModeloLectura {
         solicitudPendiente = false;
         juegoTerminado = false;
         mensajeEstado = "Partida iniciada";
+    }
+
+    private void aplicarAsignacion(AsignacionJugadorDTO asignacion) {
+        if (asignacion.getNumeroJugadores() < 2 || asignacion.getNumeroJugadores() > 4
+                || asignacion.getIdJugador() < 1
+                || asignacion.getIdJugador() > asignacion.getNumeroJugadores()) {
+            throw new IllegalArgumentException("El servidor envió una asignación de jugador inválida.");
+        }
+        if (idJugadorLocal != -1 && idJugadorLocal != asignacion.getIdJugador()) {
+            throw new IllegalStateException("El servidor cambió el jugador asignado a esta conexión.");
+        }
+
+        numeroJugadores = asignacion.getNumeroJugadores();
+        idJugadorLocal = asignacion.getIdJugador();
+        fichasPorJugador = asignacion.getFichasPorJugador();
+        casillasSegurasPorAla = asignacion.getCasillasSegurasPorAla();
+        numeroSalidaDado = asignacion.getNumeroSalidaDado();
+        partidaIniciada = false;
+        nombresJugadores = new String[numeroJugadores];
+        avataresJugadores = new int[numeroJugadores];
+        coloresJugadores = new int[numeroJugadores];
+        votosInicio = new int[numeroJugadores];
+        mensajeEstado = "Conectado. Registra tu perfil para unirte a la sala.";
+    }
+
+    private void aplicarEstadoSala(EstadoSalaDTO estado) {
+        int capacidad = estado.getCapacidad();
+        String[] nuevosNombres = estado.getNombres();
+        int[] nuevosAvatares = estado.getAvatares();
+        int[] nuevosColores = estado.getColores();
+        int[] nuevosVotos = estado.getVotosInicio();
+        if (capacidad < 2 || capacidad > 4
+                || nuevosNombres.length != capacidad
+                || nuevosAvatares.length != capacidad
+                || nuevosColores.length != capacidad
+                || nuevosVotos.length != capacidad) {
+            throw new IllegalArgumentException("El servidor envió un estado de sala inválido.");
+        }
+        if (numeroJugadores != 0 && numeroJugadores != capacidad) {
+            throw new IllegalStateException("El servidor cambió la capacidad de la sala.");
+        }
+        numeroJugadores = capacidad;
+        nombresJugadores = nuevosNombres;
+        avataresJugadores = nuevosAvatares;
+        coloresJugadores = nuevosColores;
+        votosInicio = nuevosVotos;
+        configurada = estado.isConfigurada();
+        fichasPorJugador = estado.getFichasPorJugador();
+        casillasSegurasPorAla = estado.getCasillasSegurasPorAla();
+        numeroSalidaDado = estado.getNumeroSalidaDado();
+        partidaIniciada = estado.isPartidaIniciada();
+        inicioPendiente = estado.getSolicitanteInicio() > 0;
+        solicitanteInicio = estado.getSolicitanteInicio();
+        idAnfitrion = estado.getIdAnfitrion();
+        if (isJugadorRegistrado()) {
+            solicitudUnionEnviada = false;
+        }
+        if (partidaIniciada) {
+            numeroJugadores = numeroRegistrados();
+            inicioPendiente = false;
+            mensajeEstado = "Partida iniciada.";
+        } else if (inicioPendiente) {
+            mensajeEstado = "El jugador " + solicitanteInicio
+                    + " solicitó iniciar. Esperando confirmaciones.";
+        } else if (configurada) {
+            mensajeEstado = "Partida configurada. Jugadores: "
+                    + numeroRegistrados() + "/" + capacidad + ".";
+        } else {
+            mensajeEstado = "Sala abierta. Jugadores: "
+                    + numeroRegistrados() + "/" + capacidad
+                    + ". Esperando que alguien configure la partida.";
+        }
+        solicitudPendiente = false;
+    }
+
+    private void aplicarSolicitudUnion(SolicitudUnionDTO solicitud) {
+        idSolicitudUnion = solicitud.getIdJugador();
+        nombreSolicitudUnion = solicitud.getNombre();
+        avatarSolicitudUnion = solicitud.getAvatarId();
+        colorSolicitudUnion = solicitud.getColorId();
+        solicitudUnionPendiente = true;
+        mensajeEstado = "Solicitud de " + nombreSolicitudUnion
+                + " (avatar " + avatarSolicitudUnion
+                + ", " + ColoresPerfil.nombre(colorSolicitudUnion) + ").";
+    }
+
+    private void aplicarResultadoSolicitudUnion(ResultadoSolicitudUnionDTO resultado) {
+        if (resultado.getIdJugador() == idSolicitudUnion) {
+            limpiarSolicitudUnion();
+        }
+    }
+
+    private void limpiarSolicitudUnion() {
+        solicitudUnionPendiente = false;
+        idSolicitudUnion = 0;
+        nombreSolicitudUnion = "";
+        avatarSolicitudUnion = 0;
+        colorSolicitudUnion = 0;
+    }
+
+    private int numeroRegistrados() {
+        int total = 0;
+        for (String nombre : nombresJugadores) {
+            if (nombre != null) {
+                total++;
+            }
+        }
+        return total;
     }
 
     private void aplicarResultadoDado(ResultadoLanzarDadoDTO resultado) {
@@ -159,6 +291,28 @@ public class ModeloJuego implements IModeloLectura {
         }
     }
 
+    private void aplicarClasificacionFinal(ClasificacionFinalDTO clasificacion) {
+        int[] nuevosIds = clasificacion.getIdsPorPuesto();
+        int[] nuevosPuntos = clasificacion.getPuntosPorPuesto();
+        if (!juegoTerminado
+                || nuevosIds.length != numeroJugadores
+                || nuevosPuntos.length != numeroJugadores
+                || nuevosIds[0] != idJugadorGanador) {
+            throw new IllegalArgumentException("El servidor envió una clasificación final inválida.");
+        }
+        boolean[] jugadoresIncluidos = new boolean[numeroJugadores];
+        for (int i = 0; i < nuevosIds.length; i++) {
+            int idJugador = nuevosIds[i];
+            if (idJugador < 1 || idJugador > numeroJugadores
+                    || jugadoresIncluidos[idJugador - 1] || nuevosPuntos[i] < 0) {
+                throw new IllegalArgumentException("El servidor envió una clasificación final inválida.");
+            }
+            jugadoresIncluidos[idJugador - 1] = true;
+        }
+        idsClasificacionFinal = nuevosIds;
+        puntosClasificacionFinal = nuevosPuntos;
+    }
+
     private void validarJugadorEnPartida(int idJugador) {
         if (!partidaIniciada || idJugador < 1 || idJugador > numeroJugadores) {
             throw new IllegalStateException("Se recibió una jugada antes de iniciar la partida o de un jugador inválido.");
@@ -206,6 +360,7 @@ public class ModeloJuego implements IModeloLectura {
 
     public synchronized void cancelarSolicitud(String mensaje) {
         solicitudPendiente = false;
+        solicitudUnionEnviada = false;
         idFichaSeleccionada = -1;
         idFichaRegresada = -1;
         idFichaCapturada = -1;
@@ -216,6 +371,7 @@ public class ModeloJuego implements IModeloLectura {
 
     private void registrarErrorJuego(String mensaje) {
         solicitudPendiente = false;
+        solicitudUnionEnviada = false;
         idFichaSeleccionada = -1;
         idFichaRegresada = -1;
         idFichaCapturada = -1;
@@ -229,6 +385,7 @@ public class ModeloJuego implements IModeloLectura {
         conexionActiva = false;
         partidaIniciada = false;
         solicitudPendiente = false;
+        solicitudUnionEnviada = false;
         mensajeError = mensaje;
         mensajeEstado = "Conexión con el servidor interrumpida";
         versionMensajeError++;
@@ -300,21 +457,116 @@ public class ModeloJuego implements IModeloLectura {
     @Override
     public synchronized int getIdJugadorGanador() { return idJugadorGanador; }
     @Override
+    public synchronized int[] getIdsClasificacionFinal() { return idsClasificacionFinal.clone(); }
+    @Override
+    public synchronized int[] getPuntosClasificacionFinal() { return puntosClasificacionFinal.clone(); }
+    @Override
     public synchronized int getIdJugadorLocal() { return idJugadorLocal; }
     @Override
     public synchronized int getNumeroJugadores() { return numeroJugadores; }
     @Override
+    public synchronized int getFichasPorJugador() { return fichasPorJugador; }
+    @Override
+    public synchronized int getCasillasSegurasPorAla() { return casillasSegurasPorAla; }
+    @Override
+    public synchronized int getNumeroSalidaDado() { return numeroSalidaDado; }
+    @Override
     public synchronized boolean isPartidaIniciada() { return partidaIniciada; }
+    @Override
+    public synchronized boolean isJugadorRegistrado() {
+        return idJugadorLocal > 0
+                && idJugadorLocal <= nombresJugadores.length
+                && nombresJugadores[idJugadorLocal - 1] != null;
+    }
+    @Override
+    public synchronized boolean isSolicitudUnionEnviada() { return solicitudUnionEnviada; }
+    public synchronized void prepararSolicitudUnion() {
+        if (!puedeSolicitarUnion() || solicitudUnionEnviada) {
+            throw new IllegalStateException("No puedes solicitar unirte en este momento.");
+        }
+        solicitudUnionEnviada = true;
+        mensajeEstado = "Solicitud enviada al anfitrión. Esperando respuesta.";
+        notificarEnEdt();
+    }
+    @Override
+    public synchronized boolean isConfigurada() { return configurada; }
+    @Override
+    public synchronized int getIdAnfitrion() { return idAnfitrion; }
+    @Override
+    public synchronized boolean isSolicitudUnionPendiente() {
+        return solicitudUnionPendiente && idSolicitudUnion > 0;
+    }
+    @Override
+    public synchronized int getIdSolicitudUnion() { return idSolicitudUnion; }
+    @Override
+    public synchronized boolean isInicioPendiente() { return inicioPendiente; }
+    @Override
+    public synchronized int getSolicitanteInicio() { return solicitanteInicio; }
+    @Override
+    public synchronized boolean isConfirmacionPendienteLocal() {
+        return inicioPendiente
+                && isJugadorRegistrado()
+                && idJugadorLocal != solicitanteInicio
+                && votosInicio[idJugadorLocal - 1] == 0;
+    }
+    @Override
+    public synchronized boolean puedeCrearPartida() {
+        return idJugadorLocal == 1
+                && idAnfitrion == 0
+                && !configurada
+                && !partidaIniciada
+                && conexionActiva;
+    }
+    @Override
+    public synchronized boolean puedeSolicitarUnion() {
+        return idJugadorLocal > 1
+                && idAnfitrion > 0
+                && configurada
+                && !isJugadorRegistrado()
+                && !partidaIniciada
+                && !inicioPendiente
+                && conexionActiva;
+    }
+    @Override
+    public synchronized boolean puedeSolicitarInicio() {
+        return isJugadorRegistrado()
+                && configurada
+                && numeroRegistrados() >= 2
+                && !partidaIniciada
+                && !inicioPendiente
+                && conexionActiva;
+    }
+    @Override
+    public synchronized String getNombreJugador(int idJugador) {
+        return idJugador > 0 && idJugador <= nombresJugadores.length
+                && nombresJugadores[idJugador - 1] != null
+                ? nombresJugadores[idJugador - 1]
+                : "Jugador " + idJugador;
+    }
+    @Override
+    public synchronized int getAvatarJugador(int idJugador) {
+        return idJugador > 0 && idJugador <= avataresJugadores.length
+                && avataresJugadores[idJugador - 1] > 0
+                ? avataresJugadores[idJugador - 1]
+                : idJugador;
+    }
+    @Override
+    public synchronized int getColorJugador(int idJugador) {
+        return idJugador > 0 && idJugador <= coloresJugadores.length
+                && coloresJugadores[idJugador - 1] > 0
+                ? coloresJugadores[idJugador - 1]
+                : idJugador;
+    }
     @Override
     public synchronized boolean isConexionActiva() { return conexionActiva; }
     @Override
     public synchronized boolean isSolicitudPendiente() { return solicitudPendiente; }
+    @Override
+    public synchronized int getVersionSolicitudConfirmacion() { return versionSolicitudConfirmacion; }
     @Override
     public synchronized String getMensajeEstado() { return mensajeEstado; }
     @Override
     public synchronized String getMensajeError() { return mensajeError; }
     @Override
     public synchronized long getVersionMensajeError() { return versionMensajeError; }
-    @Override
-    public synchronized int getVersionSolicitudConfirmacion() { return versionSolicitudConfirmacion; }
 }

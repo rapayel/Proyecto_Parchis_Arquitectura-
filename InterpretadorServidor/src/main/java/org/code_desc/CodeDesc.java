@@ -12,6 +12,12 @@ import org.dtos.IniciarPartidaDTO;
 import org.dtos.LanzarDadoDTO;
 import org.dtos.SeleccionarFichaDTO;
 import org.dtos.respuestaConfirmacionDTO;
+import org.dtos.ConfirmarInicioDTO;
+import org.dtos.ConsultarSalaDTO;
+import org.dtos.CrearPartidaDTO;
+import org.dtos.RespuestaSolicitudUnionDTO;
+import org.dtos.SolicitarInicioDTO;
+import org.dtos.UnirsePartidaDTO;
 
 public final class CodeDesc {
 
@@ -50,9 +56,17 @@ public final class CodeDesc {
                     return ObjectInputFilter.Status.UNDECIDED;
                 }
                 if (tipo == String.class
-                        || tipo == LanzarDadoDTO.class
-                        || tipo == SeleccionarFichaDTO.class
+                        || tipo == String[].class
+                        || tipo == int[].class
+                        || tipo == ConfirmarInicioDTO.class
+                        || tipo == ConsultarSalaDTO.class
+                        || tipo == CrearPartidaDTO.class
                         || tipo == IniciarPartidaDTO.class
+                        || tipo == LanzarDadoDTO.class
+                        || tipo == RespuestaSolicitudUnionDTO.class
+                        || tipo == SeleccionarFichaDTO.class
+                        || tipo == SolicitarInicioDTO.class
+                        || tipo == UnirsePartidaDTO.class
                         || tipo == respuestaConfirmacionDTO.class) {
                     return ObjectInputFilter.Status.ALLOWED;
                 }

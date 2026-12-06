@@ -34,12 +34,19 @@ public final class InterpretadorServidor {
 
         Sala sala = new Sala("SALA-1");
         FachadaJuego fachada = new FachadaJuego(sala);
+        int[] configuracion = {4, 1, 5};
 
         ServidorTCP servidor = new ServidorTCP(
                 puerto,
                 CAPACIDAD_MAXIMA,
                 (idJugador, partidaIniciada) -> CodeDesc.objetoABytes(
-                        new AsignacionJugadorDTO(idJugador, sala.cantidadJugadores(), partidaIniciada))
+                        new AsignacionJugadorDTO(
+                                idJugador,
+                                CAPACIDAD_MAXIMA,
+                                partidaIniciada,
+                                configuracion[0],
+                                configuracion[1],
+                                configuracion[2]))
         );
 
         Interpretador interpretador = new Interpretador(
@@ -52,6 +59,12 @@ public final class InterpretadorServidor {
                         throw new UncheckedIOException(e);
                     }
                 },
+                creada -> {
+                    configuracion[0] = creada.getFichasPorJugador();
+                    configuracion[1] = creada.getCasillasSegurasPorAla();
+                    configuracion[2] = creada.getNumeroSalidaDado();
+                },
+                CAPACIDAD_MAXIMA,
                 servidor::marcarPartidaIniciada
         );
 

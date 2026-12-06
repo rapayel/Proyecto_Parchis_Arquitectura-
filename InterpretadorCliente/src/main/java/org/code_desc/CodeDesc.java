@@ -14,6 +14,11 @@ import org.dtos.ResultadoLanzarDadoDTO;
 import org.dtos.ResultadoSeleccionarFichaDTO;
 import org.dtos.solicitudConfirmacionDTO;
 import org.dtos.resIniciarPartidaDTO;
+import org.dtos.ClasificacionFinalDTO;
+import org.dtos.EstadoSalaDTO;
+import org.dtos.PartidaCreadaDTO;
+import org.dtos.ResultadoSolicitudUnionDTO;
+import org.dtos.SolicitudUnionDTO;
 
 public final class CodeDesc {
 
@@ -52,11 +57,17 @@ public final class CodeDesc {
                     return ObjectInputFilter.Status.UNDECIDED;
                 }
                 if (tipo == String.class
+                        || tipo == String[].class
                         || tipo == int[].class
                         || tipo == AsignacionJugadorDTO.class
+                        || tipo == ClasificacionFinalDTO.class
                         || tipo == ErrorJuegoDTO.class
+                        || tipo == EstadoSalaDTO.class
+                        || tipo == PartidaCreadaDTO.class
                         || tipo == ResultadoLanzarDadoDTO.class
                         || tipo == ResultadoSeleccionarFichaDTO.class
+                        || tipo == ResultadoSolicitudUnionDTO.class
+                        || tipo == SolicitudUnionDTO.class
                         || tipo == solicitudConfirmacionDTO.class
                         || tipo == resIniciarPartidaDTO.class) {
                     return ObjectInputFilter.Status.ALLOWED;

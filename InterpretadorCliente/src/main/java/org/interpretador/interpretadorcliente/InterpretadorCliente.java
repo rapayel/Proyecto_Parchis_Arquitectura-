@@ -9,9 +9,15 @@ import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 import org.code_desc.CodeDesc;
 import org.dtos.IDTO;
-import org.dtos.IniciarPartidaDTO;
 import org.dtos.LanzarDadoDTO;
 import org.dtos.SeleccionarFichaDTO;
+import org.dtos.CrearPartidaDTO;
+import org.dtos.ConsultarSalaDTO;
+import org.dtos.ConfirmarInicioDTO;
+import org.dtos.SolicitarInicioDTO;
+import org.dtos.UnirsePartidaDTO;
+import org.dtos.RespuestaSolicitudUnionDTO;
+import org.dtos.IniciarPartidaDTO;
 import org.dtos.respuestaConfirmacionDTO;
 import org.presentacion.interfaces.IInterpretadorCliente;
 import org.presentacion.mvc.ControladorJuego;
@@ -26,13 +32,20 @@ public final class InterpretadorCliente implements IInterpretadorCliente, AutoCl
     private final ModeloJuego modelo;
     private final ConexionClienteTCP conexion;
 
-    private InterpretadorCliente(ModeloJuego modelo, String host, int puerto) throws IOException {
+    // Sin "private" para que ConectorPartida (CU Unirse a Partida) pueda abrir la conexión.
+    InterpretadorCliente(ModeloJuego modelo, String host, int puerto) throws IOException {
         this.modelo = modelo;
         this.conexion = new ConexionClienteTCP(
                 host,
                 puerto,
                 this::procesarRespuesta,
                 error -> modelo.reportarErrorConexion(error.getMessage()));
+        try {
+            this.conexion.enviar(CodeDesc.objetoABytes(new ConsultarSalaDTO()));
+        } catch (IOException e) {
+            this.conexion.close();
+            throw e;
+        }
     }
 
     public static void main(String[] args) {
@@ -135,6 +148,48 @@ public final class InterpretadorCliente implements IInterpretadorCliente, AutoCl
     }
 
     @Override
+    public void solicitarUnirsePartida(String nombre, int avatarId, int colorId) {
+        try {
+            modelo.prepararSolicitudUnion();
+            enviarDTO(new UnirsePartidaDTO(nombre, avatarId, colorId));
+        } catch (RuntimeException e) {
+            modelo.cancelarSolicitud(e.getMessage());
+        }
+    }
+
+    @Override
+    public void solicitarCrearPartida(
+            String nombre,
+            int avatarId,
+            int colorId,
+            int fichasPorJugador,
+            int casillasSegurasPorAla,
+            int numeroSalidaDado) {
+        enviarDTO(new CrearPartidaDTO(
+                fichasPorJugador,
+                casillasSegurasPorAla,
+                numeroSalidaDado,
+                nombre,
+                avatarId,
+                colorId));
+    }
+
+    @Override
+    public void responderSolicitudUnion(int idJugador, boolean aceptar) {
+        enviarDTO(new RespuestaSolicitudUnionDTO(idJugador, aceptar));
+    }
+
+    @Override
+    public void solicitarInicio() {
+        enviarDTO(new SolicitarInicioDTO());
+    }
+
+    @Override
+    public void confirmarInicio(boolean aceptar) {
+        enviarDTO(new ConfirmarInicioDTO(aceptar));
+    }
+
+    @Override
     public void solicitarIniciarPartida() {
         try {
             if (modelo.getIdJugadorLocal() < 1) {
@@ -160,6 +215,17 @@ public final class InterpretadorCliente implements IInterpretadorCliente, AutoCl
             respuestaConfirmacionDTO respuesta = new respuestaConfirmacionDTO(
                     modelo.getIdJugadorLocal(), listo);
             conexion.enviar(CodeDesc.objetoABytes(respuesta));
+        } catch (IOException e) {
+            modelo.reportarErrorConexion(e.getMessage());
+            close();
+        } catch (RuntimeException e) {
+            modelo.cancelarSolicitud(e.getMessage());
+        }
+    }
+
+    private void enviarDTO(IDTO dto) {
+        try {
+            conexion.enviar(CodeDesc.objetoABytes(dto));
         } catch (IOException e) {
             modelo.reportarErrorConexion(e.getMessage());
             close();
