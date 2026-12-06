@@ -1,6 +1,8 @@
 package inicio;
 
 import controlador.ControladorConfiguracion;
+import cu_crearpartida.CrearPartida;
+import cu_crearpartida.modelo.PerfilAnfitrion;
 import cu_unirsepartida.UnirsePartida;
 import cu_unirsepartida.modelo.PerfilUnion;
 import javax.swing.JOptionPane;
@@ -27,13 +29,25 @@ public final class InicioJuego {
                     () -> perfilParaUnirse(configPerfil),
                     configPerfil::abrirConfigJugador,
                     () -> ventanaInicio[0].setVisible(true));
+            // CU Crear Partida: usa el perfil guardado y el primer color de la paleta
+            CrearPartida crearPartida = new CrearPartida(
+                    () -> perfilParaCrear(configPerfil),
+                    () -> ventanaInicio[0].setVisible(true),
+                    () -> JOptionPane.showMessageDialog(
+                            null,
+                            "Partida creada. La sala de espera se abre en el siguiente caso de uso.",
+                            "Parchís",
+                            JOptionPane.INFORMATION_MESSAGE));
             ControladorInicio controlador = new ControladorInicio(
                     configPerfil::abrirConfigJugador,
                     () -> {
                         ventanaInicio[0].setVisible(false);
                         unirsePartida.abrir();
                     },
-                    () -> avisoTemporal("Crear partida"),
+                    () -> {
+                        ventanaInicio[0].setVisible(false);
+                        crearPartida.abrir();
+                    },
                     () -> System.exit(0));
             ventanaInicio[0] = new FrmInicio(controlador);
             ventanaInicio[0].setVisible(true);
@@ -47,12 +61,10 @@ public final class InicioJuego {
                 perfil.getAvatar() == null ? 0 : perfil.getAvatar().getIdAvatar());
     }
 
-    //borra esto cuando ya implementes el ultimo cu
-    private static void avisoTemporal(String casoUso) {
-        JOptionPane.showMessageDialog(
-                null,
-                "El caso de uso '" + casoUso + "' se integrará próximamente.",
-                "Parchís",
-                JOptionPane.INFORMATION_MESSAGE);
+    private static PerfilAnfitrion perfilParaCrear(ControladorConfiguracion configPerfil) {
+        PerfilJugador perfil = configPerfil.getPerfil();
+        int avatarId = perfil.getAvatar() == null ? 0 : perfil.getAvatar().getIdAvatar();
+        int colorId = configPerfil.getColoresJuego().getColores().get(0).getIdColor();
+        return new PerfilAnfitrion(perfil.getUsername(), avatarId, colorId);
     }
 }
