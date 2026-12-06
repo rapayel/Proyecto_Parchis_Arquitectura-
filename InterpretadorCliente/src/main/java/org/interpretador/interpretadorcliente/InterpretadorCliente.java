@@ -29,7 +29,8 @@ public final class InterpretadorCliente implements IInterpretadorCliente, AutoCl
     private final ModeloJuego modelo;
     private final ConexionClienteTCP conexion;
 
-    private InterpretadorCliente(ModeloJuego modelo, String host, int puerto) throws IOException {
+    // Sin "private" para que ConectorPartida (CU Unirse a Partida) pueda abrir la conexión.
+    InterpretadorCliente(ModeloJuego modelo, String host, int puerto) throws IOException {
         this.modelo = modelo;
         this.conexion = new ConexionClienteTCP(
                 host,
