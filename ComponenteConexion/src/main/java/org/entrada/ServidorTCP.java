@@ -11,6 +11,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.BiFunction;
+import java.util.function.IntConsumer;
 import org.comunes.ContextoConexion;
 import org.comunes.Observer;
 import org.comunes.Subject;
@@ -27,6 +28,9 @@ public class ServidorTCP implements Subject, Runnable {
     private final List<ClienteConectado> clientes = new CopyOnWriteArrayList<>();
     private volatile boolean activo;
     private volatile boolean partidaIniciada;
+    private volatile Runnable alLlenarseSala;
+    private volatile IntConsumer alConectarJugador;
+    private volatile IntConsumer alDesconectarJugador;
     private volatile ServerSocket serverSocket;
     private ContextoConexion contextoActual;
     private ExecutorService hilosClientes;
@@ -93,6 +97,39 @@ public class ServidorTCP implements Subject, Runnable {
         return clientes.size();
     }
 
+    /**
+     * Callback que se ejecuta cuando la sala llega a los 4 jugadores.
+     * Permite que el dominio decida el autoinicio de la partida.
+     */
+    public void setAlLlenarseSala(Runnable alLlenarseSala) {
+        this.alLlenarseSala = alLlenarseSala;
+    }
+
+    /**
+     * Callback que se ejecuta cuando un cliente se conecta, con su id de jugador.
+     * Permite que el dominio agregue al jugador a la sala en ese momento.
+     */
+    public void setAlConectarJugador(IntConsumer alConectarJugador) {
+        this.alConectarJugador = alConectarJugador;
+    }
+
+    /**
+     * Callback que se ejecuta cuando un jugador se desconecta, con su id.
+     * Permite que el dominio lo saque de la sala.
+     */
+    public void setAlDesconectarJugador(IntConsumer alDesconectarJugador) {
+        this.alDesconectarJugador = alDesconectarJugador;
+    }
+
+    /**
+     * Marca la partida como iniciada y avisa a todos los clientes para que
+     * habiliten sus acciones de juego.
+     */
+    public void marcarPartidaIniciada() {
+        this.partidaIniciada = true;
+        difundirAsignaciones(true);
+    }
+
     public void enviarATodos(byte[] bytes) {
         validarMensaje(bytes);
         for (ClienteConectado cliente : clientes) {
@@ -141,9 +178,15 @@ public class ServidorTCP implements Subject, Runnable {
     }
 
     private void aceptarCliente(Socket socket) {
+        if (partidaIniciada) {
+            System.err.println("[ServidorTCP] Se rechazó una conexión: la partida ya está en curso.");
+            cerrarSocket(socket);
+            return;
+        }
+
         int idJugador = asignarIdJugador();
         if (idJugador == -1) {
-            System.err.println("[ServidorTCP] Se rechazó una conexión: la sala está completa.");
+            System.err.println("[ServidorTCP] Se rechazó una conexión: la sala está completa (4 jugadores).");
             cerrarSocket(socket);
             return;
         }
@@ -152,11 +195,26 @@ public class ServidorTCP implements Subject, Runnable {
         try {
             cliente = new ClienteConectado(socket, idJugador);
             clientes.add(cliente);
-            enviarAsignacion(cliente, partidaIniciada);
-            if (!partidaIniciada && clientes.size() == maxClientes) {
-                partidaIniciada = true;
-                difundirAsignaciones(true);
+
+            // La sala se llena conforme los jugadores se conectan, no de antemano.
+            if (alConectarJugador != null) {
+                alConectarJugador.accept(idJugador + 1);
             }
+
+            // Se notifica a todos para que el conteo de la sala crezca uno por uno.
+            difundirAsignaciones(partidaIniciada);
+
+            // Autoinicio del CU "Iniciar Partida": solo cuando la sala llega a 4.
+            if (!partidaIniciada && clientes.size() == MAX_CLIENTES_PERMITIDOS
+                    && alLlenarseSala != null) {
+                try {
+                    alLlenarseSala.run();
+                } catch (RuntimeException e) {
+                    System.err.println("[ServidorTCP] No se pudo ejecutar el autoinicio de partida: "
+                            + e.getMessage());
+                }
+            }
+
             ClienteConectado clienteAceptado = cliente;
             hilosClientes.execute(() -> atenderCliente(clienteAceptado));
             System.out.println("[ServidorTCP] Jugador " + (idJugador + 1)
@@ -164,6 +222,10 @@ public class ServidorTCP implements Subject, Runnable {
         } catch (IOException | RuntimeException e) {
             if (cliente != null) {
                 clientes.remove(cliente);
+                notificarDesconexion(idJugador);
+                if (activo && !clientes.isEmpty()) {
+                    difundirAsignaciones(partidaIniciada);
+                }
             }
             liberarIdJugador(idJugador);
             cerrarSocket(socket);
@@ -187,10 +249,8 @@ public class ServidorTCP implements Subject, Runnable {
 
                 byte[] bytes = new byte[longitud];
                 entrada.readFully(bytes);
-                if (!partidaIniciada) {
-                    System.err.println("[ServidorTCP] Se ignoró una solicitud antes de iniciar la partida.");
-                    continue;
-                }
+                // Se permite el tráfico de lobby (iniciar partida / confirmaciones)
+                // antes de que la partida esté marcada como iniciada.
                 notificarObservadores(new ContextoConexion(null, 0, bytes, cliente.idJugador + 1));
             }
         } catch (IOException e) {
@@ -242,8 +302,19 @@ public class ServidorTCP implements Subject, Runnable {
         if (clientes.remove(cliente)) {
             liberarIdJugador(cliente.idJugador);
             cerrarSocket(cliente.socket);
+            notificarDesconexion(cliente.idJugador);
+            if (activo && !clientes.isEmpty()) {
+                difundirAsignaciones(partidaIniciada);
+            }
             System.out.println("[ServidorTCP] Jugador " + (cliente.idJugador + 1)
                     + " desconectado. Total: " + clientes.size());
+        }
+    }
+
+    private void notificarDesconexion(int idJugador) {
+        IntConsumer callback = alDesconectarJugador;
+        if (callback != null) {
+            callback.accept(idJugador + 1);
         }
     }
 

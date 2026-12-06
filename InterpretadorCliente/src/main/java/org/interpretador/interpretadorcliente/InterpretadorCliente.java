@@ -9,8 +9,10 @@ import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 import org.code_desc.CodeDesc;
 import org.dtos.IDTO;
+import org.dtos.IniciarPartidaDTO;
 import org.dtos.LanzarDadoDTO;
 import org.dtos.SeleccionarFichaDTO;
+import org.dtos.respuestaConfirmacionDTO;
 import org.presentacion.interfaces.IInterpretadorCliente;
 import org.presentacion.mvc.ControladorJuego;
 import org.presentacion.mvc.MainJuego;
@@ -19,6 +21,7 @@ import org.salida.ConexionClienteTCP;
 
 public final class InterpretadorCliente implements IInterpretadorCliente, AutoCloseable {
     private static final int PUERTO_PREDETERMINADO = 5000;
+    private static final String ID_SALA_PREDETERMINADA = "SALA-1";
 
     private final ModeloJuego modelo;
     private final ConexionClienteTCP conexion;
@@ -129,6 +132,40 @@ public final class InterpretadorCliente implements IInterpretadorCliente, AutoCl
     @Override
     public void solicitarSeleccionarFicha(int idFicha) {
         enviarSolicitud(false, idFicha);
+    }
+
+    @Override
+    public void solicitarIniciarPartida() {
+        try {
+            if (modelo.getIdJugadorLocal() < 1) {
+                throw new IllegalStateException("Todavía no tienes un jugador asignado.");
+            }
+            IniciarPartidaDTO solicitud = new IniciarPartidaDTO(
+                    modelo.getIdJugadorLocal(), ID_SALA_PREDETERMINADA);
+            conexion.enviar(CodeDesc.objetoABytes(solicitud));
+        } catch (IOException e) {
+            modelo.reportarErrorConexion(e.getMessage());
+            close();
+        } catch (RuntimeException e) {
+            modelo.cancelarSolicitud(e.getMessage());
+        }
+    }
+
+    @Override
+    public void enviarRespuestaConfirmacion(boolean listo) {
+        try {
+            if (modelo.getIdJugadorLocal() < 1) {
+                throw new IllegalStateException("Todavía no tienes un jugador asignado.");
+            }
+            respuestaConfirmacionDTO respuesta = new respuestaConfirmacionDTO(
+                    modelo.getIdJugadorLocal(), listo);
+            conexion.enviar(CodeDesc.objetoABytes(respuesta));
+        } catch (IOException e) {
+            modelo.reportarErrorConexion(e.getMessage());
+            close();
+        } catch (RuntimeException e) {
+            modelo.cancelarSolicitud(e.getMessage());
+        }
     }
 
     private void enviarSolicitud(boolean lanzarDado, int idFicha) {

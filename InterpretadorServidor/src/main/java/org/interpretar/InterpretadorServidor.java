@@ -6,18 +6,17 @@ import java.util.List;
 import java.io.UncheckedIOException;
 import org.dominio.entidades.Ficha;
 import org.dominio.entidades.Jugador;
-import org.dominio.entidades.Tablero;
+import org.dominio.entidades.Sala;
 import org.dominio.fachada.FachadaJuego;
 import org.code_desc.CodeDesc;
 import org.dtos.AsignacionJugadorDTO;
+import org.dtos.resIniciarPartidaDTO;
 import org.entrada.Receptor;
 import org.entrada.ServidorTCP;
 
 public final class InterpretadorServidor {
     private static final int PUERTO_PREDETERMINADO = 5000;
-    private static final int NUMERO_PARA_SACAR_FICHA = 5;
-    private static final int CASILLAS_SEGURAS_POR_ALA = 1;
-    private static final int NUMERO_JUGADORES_PREDETERMINADO = 2;
+    private static final int CAPACIDAD_MAXIMA = 4;
     private static final int FICHAS_POR_JUGADOR = 4;
 
     private InterpretadorServidor() {
@@ -25,27 +24,26 @@ public final class InterpretadorServidor {
 
     public static void main(String[] args) throws IOException {
         if (args.length > 2) {
-            throw new IllegalArgumentException("Uso: InterpretadorServidor [jugadores 2-4] [puerto].");
+            throw new IllegalArgumentException("Uso: InterpretadorServidor [puerto].");
         }
-        int numeroJugadores = args.length == 0
-                ? NUMERO_JUGADORES_PREDETERMINADO
-                : Integer.parseInt(args[0]);
-        int puerto = args.length < 2 ? PUERTO_PREDETERMINADO : Integer.parseInt(args[1]);
-        if (numeroJugadores < 2 || numeroJugadores > 4) {
-            throw new IllegalArgumentException("La partida requiere entre 2 y 4 jugadores.");
-        }
+        // Se acepta un solo argumento (puerto) o dos por compatibilidad,
+        // usando siempre el último como puerto. El límite de conexiones es 4.
+        int puerto = args.length == 0
+                ? PUERTO_PREDETERMINADO
+                : Integer.parseInt(args[args.length - 1]);
 
-        List<Jugador> jugadores = crearJugadores(numeroJugadores);
-        Tablero tablero = new Tablero(jugadores, NUMERO_PARA_SACAR_FICHA, CASILLAS_SEGURAS_POR_ALA);
+        Sala sala = new Sala("SALA-1");
+        FachadaJuego fachada = new FachadaJuego(sala);
 
         ServidorTCP servidor = new ServidorTCP(
                 puerto,
-                numeroJugadores,
+                CAPACIDAD_MAXIMA,
                 (idJugador, partidaIniciada) -> CodeDesc.objetoABytes(
-                        new AsignacionJugadorDTO(idJugador, numeroJugadores, partidaIniciada))
+                        new AsignacionJugadorDTO(idJugador, sala.cantidadJugadores(), partidaIniciada))
         );
+
         Interpretador interpretador = new Interpretador(
-                new FachadaJuego(tablero),
+                fachada,
                 servidor::enviarATodos,
                 (idJugador, bytes) -> {
                     try {
@@ -53,25 +51,53 @@ public final class InterpretadorServidor {
                     } catch (IOException e) {
                         throw new UncheckedIOException(e);
                     }
-                }
+                },
+                servidor::marcarPartidaIniciada
         );
+
+        // La sala arranca vacía: cada jugador entra cuando su cliente se conecta.
+        servidor.setAlConectarJugador(idJugador -> {
+            sala.agregarJugador(crearJugador(idJugador));
+            System.out.println("[InterpretadorServidor] Jugador " + idJugador
+                    + " se unió a la sala. Total: " + sala.cantidadJugadores());
+        });
+
+        // Si un jugador se va, sale de la sala para no contarlo en el inicio.
+        servidor.setAlDesconectarJugador(idJugador -> {
+            sala.eliminarJugador(idJugador);
+            System.out.println("[InterpretadorServidor] Jugador " + idJugador
+                    + " salió de la sala. Total: " + sala.cantidadJugadores());
+        });
+
+        // Autoinicio del CU "Iniciar Partida" cuando la sala se llena con 4 jugadores.
+        servidor.setAlLlenarseSala(() -> {
+            resIniciarPartidaDTO inicio = fachada.iniciarPartidaAutomatica();
+            if (!inicio.isExito()) {
+                System.err.println("[InterpretadorServidor] No se pudo iniciar automáticamente: "
+                        + inicio.getMensaje());
+                return;
+            }
+            byte[] bytes = CodeDesc.objetoABytes(inicio);
+            if (bytes != null) {
+                servidor.enviarATodos(bytes);
+            }
+            servidor.marcarPartidaIniciada();
+        });
+
         servidor.addObserver(new Receptor(interpretador::procesarEntrada));
         Runtime.getRuntime().addShutdownHook(new Thread(servidor::detener, "Detener-ServidorTCP"));
 
         servidor.iniciar();
         System.out.println("[InterpretadorServidor] Partida lista en el puerto "
-                + servidor.getPuertoEscucha() + " para " + numeroJugadores + " jugadores.");
+                + servidor.getPuertoEscucha() + ". Capacidad máxima: "
+                + CAPACIDAD_MAXIMA + " jugadores.");
     }
 
-    private static List<Jugador> crearJugadores(int numeroJugadores) {
-        List<Jugador> jugadores = new ArrayList<>();
-        for (int idJugador = 1; idJugador <= numeroJugadores; idJugador++) {
-            List<Ficha> fichas = new ArrayList<>();
-            for (int numeroFicha = 1; numeroFicha <= FICHAS_POR_JUGADOR; numeroFicha++) {
-                fichas.add(new Ficha(idJugador * 10 + numeroFicha, null));
-            }
-            jugadores.add(new Jugador(idJugador, "Jugador " + idJugador, "Avatar" + idJugador, fichas));
+    private static Jugador crearJugador(int idJugador) {
+        List<Ficha> fichas = new ArrayList<>();
+        for (int numeroFicha = 1; numeroFicha <= FICHAS_POR_JUGADOR; numeroFicha++) {
+            fichas.add(new Ficha(idJugador * 10 + numeroFicha, null));
         }
-        return jugadores;
+        return new Jugador(idJugador, "Jugador " + idJugador, "Avatar" + idJugador, fichas);
     }
 }

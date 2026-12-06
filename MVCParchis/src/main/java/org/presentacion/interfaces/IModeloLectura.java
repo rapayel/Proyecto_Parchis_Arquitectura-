@@ -40,4 +40,5 @@ public interface IModeloLectura {
     String getMensajeEstado();
     String getMensajeError();
     long getVersionMensajeError();
+    int getVersionSolicitudConfirmacion();
 }

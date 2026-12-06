@@ -1,7 +1,10 @@
-C:\Users\lagar\OneDrive\Documentos\GitHub\Proyecto_Parchis_Arquitectura-\DominioParchis\src\main\java\org\dominio\entidades\Casilla.java
-C:\Users\lagar\OneDrive\Documentos\GitHub\Proyecto_Parchis_Arquitectura-\DominioParchis\src\main\java\org\dominio\entidades\Ficha.java
-C:\Users\lagar\OneDrive\Documentos\GitHub\Proyecto_Parchis_Arquitectura-\DominioParchis\src\main\java\org\dominio\entidades\Jugador.java
-C:\Users\lagar\OneDrive\Documentos\GitHub\Proyecto_Parchis_Arquitectura-\DominioParchis\src\main\java\org\dominio\entidades\Tablero.java
-C:\Users\lagar\OneDrive\Documentos\GitHub\Proyecto_Parchis_Arquitectura-\DominioParchis\src\main\java\org\dominio\fachada\FachadaJuego.java
-C:\Users\lagar\OneDrive\Documentos\GitHub\Proyecto_Parchis_Arquitectura-\DominioParchis\src\main\java\org\dominio\fachada\IFachadaJuego.java
-C:\Users\lagar\OneDrive\Documentos\GitHub\Proyecto_Parchis_Arquitectura-\DominioParchis\src\main\java\org\dominio\main\Main.java
+C:\Users\52644\Escritorio\Proyecto_Parchis_Arquitectura-\DominioParchis\src\main\java\org\dominio\control\ControlPartida.java
+C:\Users\52644\Escritorio\Proyecto_Parchis_Arquitectura-\DominioParchis\src\main\java\org\dominio\entidades\Casilla.java
+C:\Users\52644\Escritorio\Proyecto_Parchis_Arquitectura-\DominioParchis\src\main\java\org\dominio\entidades\Ficha.java
+C:\Users\52644\Escritorio\Proyecto_Parchis_Arquitectura-\DominioParchis\src\main\java\org\dominio\entidades\Jugador.java
+C:\Users\52644\Escritorio\Proyecto_Parchis_Arquitectura-\DominioParchis\src\main\java\org\dominio\entidades\Partida.java
+C:\Users\52644\Escritorio\Proyecto_Parchis_Arquitectura-\DominioParchis\src\main\java\org\dominio\entidades\Sala.java
+C:\Users\52644\Escritorio\Proyecto_Parchis_Arquitectura-\DominioParchis\src\main\java\org\dominio\entidades\Tablero.java
+C:\Users\52644\Escritorio\Proyecto_Parchis_Arquitectura-\DominioParchis\src\main\java\org\dominio\fachada\FachadaJuego.java
+C:\Users\52644\Escritorio\Proyecto_Parchis_Arquitectura-\DominioParchis\src\main\java\org\dominio\fachada\IFachadaJuego.java
+C:\Users\52644\Escritorio\Proyecto_Parchis_Arquitectura-\DominioParchis\src\main\java\org\dominio\main\Main.java

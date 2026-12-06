@@ -8,6 +8,8 @@ import org.dtos.ErrorJuegoDTO;
 import org.dtos.IDTO;
 import org.dtos.ResultadoLanzarDadoDTO;
 import org.dtos.ResultadoSeleccionarFichaDTO;
+import org.dtos.resIniciarPartidaDTO;
+import org.dtos.solicitudConfirmacionDTO;
 import org.presentacion.interfaces.IModeloLectura;
 import org.presentacion.interfaces.Observador;
 
@@ -38,6 +40,7 @@ public class ModeloJuego implements IModeloLectura {
     private String mensajeEstado = "Conectando con el servidor...";
     private String mensajeError = "";
     private long versionMensajeError;
+    private int versionSolicitudConfirmacion;
 
     public synchronized void recibirDTO(IDTO dto) {
         if (dto instanceof AsignacionJugadorDTO asignacion) {
@@ -48,6 +51,10 @@ public class ModeloJuego implements IModeloLectura {
             aplicarResultadoDado(resultado);
         } else if (dto instanceof ResultadoSeleccionarFichaDTO resultado) {
             aplicarResultadoSeleccion(resultado);
+        } else if (dto instanceof solicitudConfirmacionDTO solicitud) {
+            aplicarSolicitudConfirmacion(solicitud);
+        } else if (dto instanceof resIniciarPartidaDTO inicio) {
+            aplicarInicioPartida(inicio);
         } else {
             throw new IllegalArgumentException("Tipo de respuesta no reconocido.");
         }
@@ -55,9 +62,9 @@ public class ModeloJuego implements IModeloLectura {
     }
 
     private void aplicarAsignacion(AsignacionJugadorDTO asignacion) {
-        if (asignacion.getNumeroJugadores() < 2 || asignacion.getNumeroJugadores() > 4
+        if (asignacion.getNumeroJugadores() < 1 || asignacion.getNumeroJugadores() > 4
                 || asignacion.getIdJugador() < 1
-                || asignacion.getIdJugador() > asignacion.getNumeroJugadores()) {
+                || asignacion.getIdJugador() > 4) {
             throw new IllegalArgumentException("El servidor envió una asignación de jugador inválida.");
         }
         if (idJugadorLocal != -1 && idJugadorLocal != asignacion.getIdJugador()) {
@@ -70,6 +77,36 @@ public class ModeloJuego implements IModeloLectura {
         mensajeEstado = partidaIniciada
                 ? "Partida iniciada"
                 : "Esperando a que se conecten los demás jugadores...";
+    }
+
+    private void aplicarSolicitudConfirmacion(solicitudConfirmacionDTO solicitud) {
+        // El administrador ya confirmó al pulsar "Iniciar partida"
+        // los demás jugadores deben ver el diálogo de "Listo".
+        if (idJugadorLocal <= 0 || solicitud.getIdJugadorAdmin() == idJugadorLocal) {
+            return;
+        }
+        versionSolicitudConfirmacion++;
+        mensajeEstado = "El administrador quiere iniciar la partida.";
+    }
+
+    private void aplicarInicioPartida(resIniciarPartidaDTO inicio) {
+        if (!inicio.isExito()) {
+            registrarErrorJuego(inicio.getMensaje());
+            return;
+        }
+
+        partidaIniciada = true;
+        if (inicio.getNumeroJugadores() >= 2 && inicio.getNumeroJugadores() <= 4) {
+            numeroJugadores = inicio.getNumeroJugadores();
+        }
+        if (inicio.getIdPrimerTurno() >= 1) {
+            idJugadorTurnoActual = inicio.getIdPrimerTurno();
+        }
+        valorDado = 0;
+        dadoLanzadoEnTurno = false;
+        solicitudPendiente = false;
+        juegoTerminado = false;
+        mensajeEstado = "Partida iniciada";
     }
 
     private void aplicarResultadoDado(ResultadoLanzarDadoDTO resultado) {
@@ -278,4 +315,6 @@ public class ModeloJuego implements IModeloLectura {
     public synchronized String getMensajeError() { return mensajeError; }
     @Override
     public synchronized long getVersionMensajeError() { return versionMensajeError; }
+    @Override
+    public synchronized int getVersionSolicitudConfirmacion() { return versionSolicitudConfirmacion; }
 }

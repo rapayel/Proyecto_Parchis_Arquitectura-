@@ -12,4 +12,10 @@ import org.dtos.*;
 public interface IFachadaJuego {
     public ResultadoLanzarDadoDTO lanzarDado(LanzarDadoDTO dto);
     public ResultadoSeleccionarFichaDTO seleccionarFicha(SeleccionarFichaDTO dto);
+    
+    public resIniciarPartidaDTO iniciarPartida(IniciarPartidaDTO dto);
+    public resIniciarPartidaDTO iniciarPartidaAutomatica();
+    public boolean registrarConfirmacion(int idJugador, boolean res);
+    public resIniciarPartidaDTO confirmarEIniciarSiCorresponde();
+    
 }

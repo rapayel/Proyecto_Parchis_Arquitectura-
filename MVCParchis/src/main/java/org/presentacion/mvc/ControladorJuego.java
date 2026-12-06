@@ -19,4 +19,12 @@ public class ControladorJuego {
     public void seleccionarFicha(int idFicha) {
         interpretador.solicitarSeleccionarFicha(idFicha);
     }
+
+    public void iniciarPartida() {
+        interpretador.solicitarIniciarPartida();
+    }
+
+    public void responderConfirmacion(boolean listo) {
+        interpretador.enviarRespuestaConfirmacion(listo);
+    }
 }
