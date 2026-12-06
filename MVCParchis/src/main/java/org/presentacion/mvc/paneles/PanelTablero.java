@@ -83,8 +83,10 @@ public class PanelTablero extends JPanel {
     }
 
     public void setNumeroJugadores(int numeroJugadores) {
-        if (numeroJugadores < 2 || numeroJugadores > coloresJugadores.length) {
-            throw new IllegalArgumentException("La cantidad de jugadores debe estar entre 2 y 4.");
+        // La sala empieza vacía y los jugadores entran uno por uno, así que la
+        // vista debe soportar desde 1 jugador conectado (lobby) hasta el máximo.
+        if (numeroJugadores < 1 || numeroJugadores > coloresJugadores.length) {
+            throw new IllegalArgumentException("La cantidad de jugadores debe estar entre 1 y 4.");
         }
         if (this.numeroJugadores != numeroJugadores) {
             this.numeroJugadores = numeroJugadores;

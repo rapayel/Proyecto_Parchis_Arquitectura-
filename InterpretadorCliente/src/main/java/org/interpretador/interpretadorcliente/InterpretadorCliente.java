@@ -9,14 +9,10 @@ import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 import org.code_desc.CodeDesc;
 import org.dtos.IDTO;
+import org.dtos.IniciarPartidaDTO;
 import org.dtos.LanzarDadoDTO;
 import org.dtos.SeleccionarFichaDTO;
-import org.dtos.CrearPartidaDTO;
-import org.dtos.ConsultarSalaDTO;
-import org.dtos.ConfirmarInicioDTO;
-import org.dtos.SolicitarInicioDTO;
-import org.dtos.UnirsePartidaDTO;
-import org.dtos.RespuestaSolicitudUnionDTO;
+import org.dtos.respuestaConfirmacionDTO;
 import org.presentacion.interfaces.IInterpretadorCliente;
 import org.presentacion.mvc.ControladorJuego;
 import org.presentacion.mvc.MainJuego;
@@ -25,24 +21,18 @@ import org.salida.ConexionClienteTCP;
 
 public final class InterpretadorCliente implements IInterpretadorCliente, AutoCloseable {
     private static final int PUERTO_PREDETERMINADO = 5000;
+    private static final String ID_SALA_PREDETERMINADA = "SALA-1";
 
     private final ModeloJuego modelo;
     private final ConexionClienteTCP conexion;
 
-    // Sin "private" para que ConectorPartida (CU Unirse a Partida) pueda abrir la conexión.
-    InterpretadorCliente(ModeloJuego modelo, String host, int puerto) throws IOException {
+    private InterpretadorCliente(ModeloJuego modelo, String host, int puerto) throws IOException {
         this.modelo = modelo;
         this.conexion = new ConexionClienteTCP(
                 host,
                 puerto,
                 this::procesarRespuesta,
                 error -> modelo.reportarErrorConexion(error.getMessage()));
-        try {
-            this.conexion.enviar(CodeDesc.objetoABytes(new ConsultarSalaDTO()));
-        } catch (IOException e) {
-            this.conexion.close();
-            throw e;
-        }
     }
 
     public static void main(String[] args) {
@@ -145,50 +135,31 @@ public final class InterpretadorCliente implements IInterpretadorCliente, AutoCl
     }
 
     @Override
-    public void solicitarUnirsePartida(String nombre, int avatarId, int colorId) {
+    public void solicitarIniciarPartida() {
         try {
-            modelo.prepararSolicitudUnion();
-            enviarDTO(new UnirsePartidaDTO(nombre, avatarId, colorId));
+            if (modelo.getIdJugadorLocal() < 1) {
+                throw new IllegalStateException("Todavía no tienes un jugador asignado.");
+            }
+            IniciarPartidaDTO solicitud = new IniciarPartidaDTO(
+                    modelo.getIdJugadorLocal(), ID_SALA_PREDETERMINADA);
+            conexion.enviar(CodeDesc.objetoABytes(solicitud));
+        } catch (IOException e) {
+            modelo.reportarErrorConexion(e.getMessage());
+            close();
         } catch (RuntimeException e) {
             modelo.cancelarSolicitud(e.getMessage());
         }
     }
 
     @Override
-    public void solicitarCrearPartida(
-            String nombre,
-            int avatarId,
-            int colorId,
-            int fichasPorJugador,
-            int casillasSegurasPorAla,
-            int numeroSalidaDado) {
-        enviarDTO(new CrearPartidaDTO(
-                fichasPorJugador,
-                casillasSegurasPorAla,
-                numeroSalidaDado,
-                nombre,
-                avatarId,
-                colorId));
-    }
-
-    @Override
-    public void responderSolicitudUnion(int idJugador, boolean aceptar) {
-        enviarDTO(new RespuestaSolicitudUnionDTO(idJugador, aceptar));
-    }
-
-    @Override
-    public void solicitarInicio() {
-        enviarDTO(new SolicitarInicioDTO());
-    }
-
-    @Override
-    public void confirmarInicio(boolean aceptar) {
-        enviarDTO(new ConfirmarInicioDTO(aceptar));
-    }
-
-    private void enviarDTO(IDTO dto) {
+    public void enviarRespuestaConfirmacion(boolean listo) {
         try {
-            conexion.enviar(CodeDesc.objetoABytes(dto));
+            if (modelo.getIdJugadorLocal() < 1) {
+                throw new IllegalStateException("Todavía no tienes un jugador asignado.");
+            }
+            respuestaConfirmacionDTO respuesta = new respuestaConfirmacionDTO(
+                    modelo.getIdJugadorLocal(), listo);
+            conexion.enviar(CodeDesc.objetoABytes(respuesta));
         } catch (IOException e) {
             modelo.reportarErrorConexion(e.getMessage());
             close();

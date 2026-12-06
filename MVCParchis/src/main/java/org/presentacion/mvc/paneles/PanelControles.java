@@ -9,6 +9,7 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.Dimension;
+import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
@@ -31,6 +32,7 @@ import org.presentacion.interfaces.IModeloLectura;
  */
 public class PanelControles extends JPanel {
     private JButton btnLanzarDado;
+    private JButton btnIniciarPartida;
     private ControladorJuego controlador;
     private ComponenteDado componenteDado;
     private final JLabel etiquetaEstado;
@@ -95,8 +97,21 @@ public class PanelControles extends JPanel {
             }
         });
 
-        JPanel panelBoton = new JPanel();
+        btnIniciarPartida = new JButton("Iniciar partida");
+        btnIniciarPartida.setFont(new Font("SansSerif", Font.BOLD, 14));
+        btnIniciarPartida.setPreferredSize(new Dimension(150, 45));
+        btnIniciarPartida.setFocusPainted(false);
+        btnIniciarPartida.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        btnIniciarPartida.setVisible(false);
+        btnIniciarPartida.addActionListener(e -> {
+            if (this.controlador != null) {
+                this.controlador.iniciarPartida();
+            }
+        });
+
+        JPanel panelBoton = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 0));
         panelBoton.setOpaque(false);
+        panelBoton.add(btnIniciarPartida);
         panelBoton.add(btnLanzarDado);
 
         JPanel panelInferior = new JPanel(new BorderLayout());
@@ -153,6 +168,18 @@ public class PanelControles extends JPanel {
 
     public void setHabilitarBotonLanzar(boolean habilitar) {
         btnLanzarDado.setEnabled(habilitar);
+    }
+
+    public void setBotonIniciarVisible(boolean visible) {
+        if (btnIniciarPartida.isVisible() != visible) {
+            btnIniciarPartida.setVisible(visible);
+            revalidate();
+            repaint();
+        }
+    }
+
+    public void setHabilitarBotonIniciar(boolean habilitar) {
+        btnIniciarPartida.setEnabled(habilitar);
     }
 
     public void setCaraDado(int cara) {

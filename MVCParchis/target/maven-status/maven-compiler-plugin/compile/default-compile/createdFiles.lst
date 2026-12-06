@@ -18,6 +18,7 @@ org\presentacion\interfaces\Observador.class
 org\presentacion\interfaces\IModeloLectura.class
 org\presentacion\mvc\FrmCrearPartida.class
 org\presentacion\mvc\paneles\PanelControles.class
+org\presentacion\mvc\FrmTableroJuego$1.class
 org\presentacion\mvc\paneles\PanelControles$ComponenteDado.class
 org\presentacion\mvc\paneles\PanelTablero.class
 org\presentacion\mvc\FrmTableroJuego$PanelFondo.class

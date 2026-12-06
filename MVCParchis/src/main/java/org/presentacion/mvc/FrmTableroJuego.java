@@ -8,12 +8,16 @@ import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.awt.Graphics;
 import java.awt.Image;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.io.IOException;
 import javax.imageio.ImageIO;
 import javax.swing.BorderFactory;
+import javax.swing.JDialog;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.WindowConstants;
 import org.presentacion.interfaces.IModeloLectura;
 import org.presentacion.interfaces.Observador;
 import org.presentacion.mvc.paneles.PanelControles;
@@ -32,6 +36,9 @@ public class FrmTableroJuego extends JFrame implements Observador {
     private int idJugadorHumano = -1;
     private boolean mensajeGanadorMostrado;
     private long versionMensajeErrorMostrada;
+    private int versionSolicitudConfirmacionMostrada;
+    private JDialog dialogoConfirmacion;
+    private boolean respuestaConfirmacionEnviada;
 
     public FrmTableroJuego(
             ControladorJuego controlador, 
@@ -127,6 +134,15 @@ public class FrmTableroJuego extends JFrame implements Observador {
                 && modelo.isConexionActiva()
                 && !modelo.isJuegoTerminado();
         panelControles.setHabilitarBotonLanzar(puedeLanzar);
+
+        boolean esAdmin = idJugadorHumano == 1;
+        boolean puedeIniciar = esAdmin
+                && !modelo.isPartidaIniciada()
+                && modelo.isConexionActiva()
+                && modelo.getNumeroJugadores() >= 2;
+        panelControles.setBotonIniciarVisible(esAdmin && !modelo.isPartidaIniciada());
+        panelControles.setHabilitarBotonIniciar(puedeIniciar);
+
         panelControles.setEstado(modelo.getMensajeEstado());
         panelControles.actualizarAccionesSala(modelo);
         panelTablero.setAccionesHabilitadas(
@@ -186,7 +202,65 @@ public class FrmTableroJuego extends JFrame implements Observador {
                     JOptionPane.WARNING_MESSAGE
             );
         }
+        if (modelo.getVersionSolicitudConfirmacion() > versionSolicitudConfirmacionMostrada) {
+            versionSolicitudConfirmacionMostrada = modelo.getVersionSolicitudConfirmacion();
+            if (!modelo.isPartidaIniciada()) {
+                mostrarConfirmacion();
+            }
+        }
+        if (dialogoConfirmacion != null && modelo.isPartidaIniciada()) {
+            // El cuarto jugador entró y la partida arrancó: se cierra el diálogo.
+            respuestaConfirmacionEnviada = true;
+            JDialog pendiente = dialogoConfirmacion;
+            dialogoConfirmacion = null;
+            pendiente.dispose();
+        }
         panelTablero.repaint();
+    }
+
+    private void mostrarConfirmacion() {
+        if (dialogoConfirmacion != null) {
+            respuestaConfirmacionEnviada = true;
+            dialogoConfirmacion.dispose();
+        }
+        respuestaConfirmacionEnviada = false;
+
+        JOptionPane opcion = new JOptionPane(
+                "El administrador quiere iniciar la partida.\n¿Estás listo?",
+                JOptionPane.QUESTION_MESSAGE,
+                JOptionPane.OK_CANCEL_OPTION
+        );
+        JDialog dialogo = opcion.createDialog(this, "Confirmar inicio de partida");
+        dialogo.setModal(false);
+        dialogo.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+        opcion.addPropertyChangeListener(evento -> {
+            if (JOptionPane.VALUE_PROPERTY.equals(evento.getPropertyName())
+                    && evento.getNewValue() instanceof Integer valor
+                    && valor != JOptionPane.UNINITIALIZED_VALUE) {
+                responderConfirmacion(valor == JOptionPane.OK_OPTION);
+                dialogo.dispose();
+            }
+        });
+        dialogo.addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosed(WindowEvent e) {
+                if (dialogoConfirmacion == dialogo) {
+                    dialogoConfirmacion = null;
+                    responderConfirmacion(false);
+                }
+            }
+        });
+
+        dialogoConfirmacion = dialogo;
+        dialogo.setVisible(true);
+    }
+
+    private void responderConfirmacion(boolean respuesta) {
+        if (respuestaConfirmacionEnviada) {
+            return;
+        }
+        respuestaConfirmacionEnviada = true;
+        controlador.responderConfirmacion(respuesta);
     }
 
     private class PanelFondo extends JPanel {

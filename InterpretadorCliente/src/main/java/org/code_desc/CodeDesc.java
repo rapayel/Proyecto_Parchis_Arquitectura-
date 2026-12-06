@@ -9,14 +9,11 @@ import java.io.UncheckedIOException;
 import java.io.ObjectInputFilter;
 import org.dtos.IDTO;
 import org.dtos.AsignacionJugadorDTO;
-import org.dtos.ClasificacionFinalDTO;
-import org.dtos.EstadoSalaDTO;
 import org.dtos.ErrorJuegoDTO;
-import org.dtos.ResultadoSolicitudUnionDTO;
 import org.dtos.ResultadoLanzarDadoDTO;
 import org.dtos.ResultadoSeleccionarFichaDTO;
-import org.dtos.PartidaCreadaDTO;
-import org.dtos.SolicitudUnionDTO;
+import org.dtos.solicitudConfirmacionDTO;
+import org.dtos.resIniciarPartidaDTO;
 
 public final class CodeDesc {
 
@@ -55,17 +52,13 @@ public final class CodeDesc {
                     return ObjectInputFilter.Status.UNDECIDED;
                 }
                 if (tipo == String.class
+                        || tipo == int[].class
                         || tipo == AsignacionJugadorDTO.class
-                        || tipo == ClasificacionFinalDTO.class
-                        || tipo == EstadoSalaDTO.class
                         || tipo == ErrorJuegoDTO.class
-                        || tipo == ResultadoSolicitudUnionDTO.class
                         || tipo == ResultadoLanzarDadoDTO.class
                         || tipo == ResultadoSeleccionarFichaDTO.class
-                        || tipo == PartidaCreadaDTO.class
-                        || tipo == SolicitudUnionDTO.class
-                        || tipo == String[].class
-                        || tipo == int[].class) {
+                        || tipo == solicitudConfirmacionDTO.class
+                        || tipo == resIniciarPartidaDTO.class) {
                     return ObjectInputFilter.Status.ALLOWED;
                 }
                 return ObjectInputFilter.Status.REJECTED;
