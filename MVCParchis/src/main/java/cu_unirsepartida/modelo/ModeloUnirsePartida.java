@@ -36,6 +36,7 @@ public class ModeloUnirsePartida implements IModeloLecturaUnirse, Observador {
     private String mensajeError = "";
     private long versionMensajeError;
     private Timer temporizadorEspera;
+    private boolean confirmacionRespondida;
 
     public void prepararConexion() {
         soltarModeloJuego();
@@ -365,6 +366,20 @@ public class ModeloUnirsePartida implements IModeloLecturaUnirse, Observador {
 
     @Override
     public boolean isConfirmacionInicioPendiente() {
-        return modeloJuego != null && modeloJuego.isConfirmacionPendienteLocal();
+        return modeloJuego != null
+                && !confirmacionRespondida
+                && (modeloJuego.isConfirmacionPendienteLocal()
+                    || (modeloJuego.getVersionSolicitudConfirmacion() > 0
+                        && modeloJuego.getIdJugadorLocal() != 1));
+    }
+
+    @Override
+    public int getVersionSolicitudConfirmacion() {
+        return modeloJuego == null ? 0 : modeloJuego.getVersionSolicitudConfirmacion();
+    }
+
+    /** La vista/controlador ya envió respuestaConfirmacionDTO. */
+    public void marcarConfirmacionRespondida() {
+        confirmacionRespondida = true;
     }
 }

@@ -26,4 +26,5 @@ public interface IModeloLecturaUnirse {
     // Provisional, del CU Iniciar Partida: se quita cuando ese caso de uso se conecte.
     boolean puedeSolicitarInicio();
     boolean isConfirmacionInicioPendiente();
+    int getVersionSolicitudConfirmacion();
 }

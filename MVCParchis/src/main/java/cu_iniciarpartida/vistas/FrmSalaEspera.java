@@ -247,9 +247,20 @@ public final class FrmSalaEspera extends JFrame implements Observador {
             JOptionPane.showMessageDialog(this, m.getMensajeError(), "Aviso", JOptionPane.WARNING_MESSAGE);
         }
 
-        // Si el servidor pide confirmaciÃ³n al admin (caso raro) o la partida inicia, abrir tablero.
+        // El servidor pide confirmación a los jugadores (no al administrador).
+        // La respuesta se envía con respuestaConfirmacionDTO para que el servidor
+        // pueda iniciar la partida y difundir el tablero a todos.
         if (m.getVersionSolicitudConfirmacion() > versionSolicitudConfirmacionMostrada) {
             versionSolicitudConfirmacionMostrada = m.getVersionSolicitudConfirmacion();
+            if (m.getIdJugadorLocal() != 1 && !m.isPartidaIniciada()) {
+                int respuesta = JOptionPane.showConfirmDialog(
+                        this,
+                        "El administrador quiere iniciar la partida. ¿Estás listo?",
+                        "Confirmar inicio",
+                        JOptionPane.YES_NO_OPTION,
+                        JOptionPane.QUESTION_MESSAGE);
+                controlador.responderConfirmacion(respuesta == JOptionPane.YES_OPTION);
+            }
         }
 
         if (m.isPartidaIniciada()) {

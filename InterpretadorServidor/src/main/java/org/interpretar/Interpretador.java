@@ -158,6 +158,7 @@ public class Interpretador {
                 }
                 difundir(resultado);
                 if (resultado.isExito()) {
+                    partidaIniciada = true;
                     notificarPartidaIniciada.run();
                 }
                 return;
@@ -176,6 +177,7 @@ public class Interpretador {
                     return; // faltan confirmaciones
                 }
                 difundir(inicio);
+                partidaIniciada = true;
                 notificarPartidaIniciada.run();
                 return;
             }

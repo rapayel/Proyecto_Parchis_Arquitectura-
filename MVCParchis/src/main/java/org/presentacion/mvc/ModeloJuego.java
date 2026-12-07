@@ -148,12 +148,21 @@ public class ModeloJuego implements IModeloLectura {
         fichasPorJugador = asignacion.getFichasPorJugador();
         casillasSegurasPorAla = asignacion.getCasillasSegurasPorAla();
         numeroSalidaDado = asignacion.getNumeroSalidaDado();
-        partidaIniciada = false;
-        nombresJugadores = new String[numeroJugadores];
-        avataresJugadores = new int[numeroJugadores];
-        coloresJugadores = new int[numeroJugadores];
-        votosInicio = new int[numeroJugadores];
-        mensajeEstado = "Conectado. Registra tu perfil para unirte a la sala.";
+
+        // El servidor vuelve a enviar la asignación cuando la partida arranca.
+        // No se puede pisar el estado con "false" ni borrar la sala: es lo que
+        // impedía que el tablero apareciera en los clientes.
+        boolean yaIniciada = partidaIniciada || asignacion.isPartidaIniciada();
+        partidaIniciada = yaIniciada;
+        if (!yaIniciada) {
+            nombresJugadores = new String[numeroJugadores];
+            avataresJugadores = new int[numeroJugadores];
+            coloresJugadores = new int[numeroJugadores];
+            votosInicio = new int[numeroJugadores];
+            mensajeEstado = "Conectado. Registra tu perfil para unirte a la sala.";
+        } else {
+            mensajeEstado = "Partida iniciada";
+        }
     }
 
     private void aplicarEstadoSala(EstadoSalaDTO estado) {

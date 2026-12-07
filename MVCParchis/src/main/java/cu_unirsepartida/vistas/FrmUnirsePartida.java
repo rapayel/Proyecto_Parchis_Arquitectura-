@@ -22,6 +22,7 @@ import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.WindowConstants;
 import org.dtos.EstadoSalaDTO;
@@ -53,6 +54,7 @@ public class FrmUnirsePartida extends JFrame implements ObservadorUnirse {
     private EstadoUnion estadoMostrado;
     private String mensajeEstadoMostrado = "";
     private long versionMensajeErrorMostrada;
+    private int versionSolicitudConfirmacionMostrada;
     private boolean tableroAbierto;
 
     public FrmUnirsePartida(ControladorUnirsePartida controlador, IModeloLecturaUnirse modelo) {
@@ -90,6 +92,22 @@ public class FrmUnirsePartida extends JFrame implements ObservadorUnirse {
     private void actualizarVistaPrivado(IModeloLecturaUnirse modelo) {
         EstadoUnion estado = modelo.getEstadoUnion();
         EstadoSalaDTO sala = modelo.getSala();
+
+        // Confirmación del CU Iniciar Partida: se responde con
+        // respuestaConfirmacionDTO para que el servidor difunda el tablero.
+        int versionConfirmacion = modelo.getVersionSolicitudConfirmacion();
+        if (versionConfirmacion > versionSolicitudConfirmacionMostrada) {
+            versionSolicitudConfirmacionMostrada = versionConfirmacion;
+            if (modelo.getIdJugadorLocal() != 1 && estado == EstadoUnion.EN_SALA) {
+                int respuesta = JOptionPane.showConfirmDialog(
+                        this,
+                        "El administrador quiere iniciar la partida. ¿Estás listo?",
+                        "Confirmar inicio",
+                        JOptionPane.YES_NO_OPTION,
+                        JOptionPane.QUESTION_MESSAGE);
+                controlador.confirmarInicio(respuesta == JOptionPane.YES_OPTION);
+            }
+        }
 
         if (estado == EstadoUnion.PARTIDA_INICIADA) {
             abrirTablero();

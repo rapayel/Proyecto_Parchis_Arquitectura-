@@ -160,10 +160,12 @@ public class ControladorUnirsePartida {
         }
     }
 
-    // Provisional, del CU Iniciar Partida.
+    // Respuesta del jugador al CU Iniciar Partida: el servidor espera el DTO
+    // respuestaConfirmacionDTO para contar el voto y difundir el tablero.
     public void confirmarInicio(boolean aceptar) {
         if (interpretador != null) {
-            interpretador.confirmarInicio(aceptar);
+            interpretador.enviarRespuestaConfirmacion(aceptar);
+            modelo.marcarConfirmacionRespondida();
         }
     }
 
