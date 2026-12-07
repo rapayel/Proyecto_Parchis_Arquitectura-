@@ -195,7 +195,7 @@ public class Interpretador {
                 sincronizarParticipantesRegistrados();
                 resIniciarPartidaDTO inicio = juego.confirmarEIniciarSiCorresponde();
                 if (!inicio.isExito()) {
-                    return; // faltan confirmaciones
+                    return; 
                 }
                 difundir(inicio);
                 partidaIniciada = true;
