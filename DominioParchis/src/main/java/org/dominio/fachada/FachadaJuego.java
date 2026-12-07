@@ -32,6 +32,9 @@ public class FachadaJuego implements IFachadaJuego {
     private Sala sala;
     private ControlPartida controlPartida;
     private final Map<Integer, Boolean> confirmaciones = new HashMap<>();
+    private int fichasPorJugador = 4;
+    private int casillasSegurasPorAla = 1;
+    private int numeroSalidaDado = 5;
 
     public FachadaJuego(Sala sala) {
         this.sala = sala;
@@ -107,6 +110,21 @@ public class FachadaJuego implements IFachadaJuego {
     }
 
     @Override
+    public synchronized void configurarPartida(
+            int fichasPorJugador,
+            int casillasSegurasPorAla,
+            int numeroSalidaDado) {
+        if (fichasPorJugador < 3 || fichasPorJugador > 6
+                || casillasSegurasPorAla < 1 || casillasSegurasPorAla > 5
+                || numeroSalidaDado < 1 || numeroSalidaDado > 6) {
+            throw new IllegalArgumentException("La configuración de la partida no es válida.");
+        }
+        this.fichasPorJugador = fichasPorJugador;
+        this.casillasSegurasPorAla = casillasSegurasPorAla;
+        this.numeroSalidaDado = numeroSalidaDado;
+    }
+
+    @Override
     public resIniciarPartidaDTO iniciarPartida(IniciarPartidaDTO dto) {
     if (dto == null) return new resIniciarPartidaDTO(false, "Solicitud inválida.", new int[0], -1, 0);
     if (sala == null) return new resIniciarPartidaDTO(false, "La sala no está disponible.", new int[0], -1, 0);
@@ -159,7 +177,11 @@ public class FachadaJuego implements IFachadaJuego {
         // Si había una confirmación en curso, el cuarto jugador la cancela.
         confirmaciones.clear();
 
-        Partida partida = controlPartida.iniciarPartida(sala.obtenerListaJugadores());
+        Partida partida = controlPartida.iniciarPartida(
+                sala.obtenerListaJugadores(),
+                numeroSalidaDado,
+                casillasSegurasPorAla,
+                fichasPorJugador);
         this.tablero = partida.getTablero();
         return new resIniciarPartidaDTO(true, "Partida iniciada",
                 partida.getOrdenTurnos(),
@@ -198,7 +220,11 @@ public class FachadaJuego implements IFachadaJuego {
     if (!validarConfirmaciones()) {
         return new resIniciarPartidaDTO(false, "ESPERANDO_CONFIRMACIONES", new int[0], -1, 0);
     }
-    Partida partida = controlPartida.iniciarPartida(sala.obtenerListaJugadores());
+    Partida partida = controlPartida.iniciarPartida(
+            sala.obtenerListaJugadores(),
+            numeroSalidaDado,
+            casillasSegurasPorAla,
+            fichasPorJugador);
     this.tablero = partida.getTablero();
     return new resIniciarPartidaDTO(true, "Partida iniciada",
             partida.getOrdenTurnos(),

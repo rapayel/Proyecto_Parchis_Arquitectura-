@@ -26,6 +26,23 @@ public class ControlPartida {
     
     public synchronized Partida iniciarPartida(List<Jugador> jugadores){
         this.partida = new Partida(jugadores);
+        return completarInicio();
+    }
+
+    public synchronized Partida iniciarPartida(
+            List<Jugador> jugadores,
+            int numeroParaSacarFicha,
+            int casillasSegurasPorAla,
+            int fichasPorJugador) {
+        this.partida = new Partida(
+                jugadores,
+                numeroParaSacarFicha,
+                casillasSegurasPorAla,
+                fichasPorJugador);
+        return completarInicio();
+    }
+
+    private Partida completarInicio() {
         this.partida.inicializarTablero();
         this.partida.asignarPrimerTurno();
         this.partida.cambiarEstado("EN_CURSO");

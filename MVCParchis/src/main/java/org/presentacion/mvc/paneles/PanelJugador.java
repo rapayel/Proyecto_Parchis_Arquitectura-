@@ -73,11 +73,13 @@ public class PanelJugador extends JPanel {
         int ancho = getWidth();
         int alto = getHeight();
         RoundRectangle2D tarjeta = new RoundRectangle2D.Float(4, 4, ancho - 8, alto - 8, 20, 20);
-        g2.setColor(new Color(255, 255, 255, 230));
+        g2.setColor(esTurnoActivo
+                ? new Color(255, 247, 205, 245)
+                : new Color(255, 255, 255, 230));
         g2.fill(tarjeta);
         if (esTurnoActivo) {
-            g2.setColor(colorJugador);
-            g2.setStroke(new BasicStroke(3.5f));
+            g2.setColor(colorJugador.darker());
+            g2.setStroke(new BasicStroke(5f));
         } else {
             g2.setColor(new Color(220, 220, 220));
             g2.setStroke(new BasicStroke(1.5f));
@@ -125,6 +127,22 @@ public class PanelJugador extends JPanel {
         }
 
         g2.drawString(textoMostrar, xTexto, yTexto);
+
+        if (esTurnoActivo) {
+            int anchoEtiqueta = 68;
+            int altoEtiqueta = 22;
+            int xEtiqueta = ancho - anchoEtiqueta - 14;
+            int yEtiqueta = 10;
+            g2.setColor(new Color(255, 193, 7));
+            g2.fillRoundRect(xEtiqueta, yEtiqueta, anchoEtiqueta, altoEtiqueta, 12, 12);
+            g2.setColor(new Color(45, 45, 45));
+            g2.setFont(new Font("SansSerif", Font.BOLD, 10));
+            String textoTurno = "TURNO";
+            int xTurno = xEtiqueta + (anchoEtiqueta - g2.getFontMetrics().stringWidth(textoTurno)) / 2;
+            int yTurno = yEtiqueta + (altoEtiqueta - g2.getFontMetrics().getHeight()) / 2
+                    + g2.getFontMetrics().getAscent();
+            g2.drawString(textoTurno, xTurno, yTurno);
+        }
 
         g2.dispose();
     }

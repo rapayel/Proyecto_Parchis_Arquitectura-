@@ -58,6 +58,30 @@ public class Jugador {
         return Collections.unmodifiableList(fichas);
     }
 
+    public void configurarCantidadFichas(int cantidad) {
+        if (cantidad < 3 || cantidad > 6) {
+            throw new IllegalArgumentException("La cantidad de fichas debe estar entre 3 y 6.");
+        }
+        if (fichas.size() == cantidad) {
+            return;
+        }
+        for (Ficha ficha : fichas) {
+            if (!ficha.estaEnSalida()) {
+                throw new IllegalStateException("No se puede cambiar la cantidad de fichas durante la partida.");
+            }
+        }
+
+        List<Ficha> configuradas = new ArrayList<>(cantidad);
+        for (int i = 0; i < cantidad; i++) {
+            Ficha ficha = i < fichas.size()
+                    ? fichas.get(i)
+                    : new Ficha(id * 10 + i + 1, this);
+            ficha.setJugador(this);
+            configuradas.add(ficha);
+        }
+        fichas = configuradas;
+    }
+
     public Ficha obtenerFichaEnJuegoDistintaDe(Ficha fichaExcluida) {
         for (Ficha ficha : fichas) {
             if (ficha.estaEnJuego() && ficha != fichaExcluida) {

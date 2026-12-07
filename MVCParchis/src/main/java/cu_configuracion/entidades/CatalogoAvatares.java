@@ -30,7 +30,7 @@ public class CatalogoAvatares {
         Avatar nutria = new Avatar(4, ruta("nutriaTiburon.png"), "Nutria Cosplayer");
         Avatar flit = new Avatar(5, ruta("flit_XD.jpg"), "XD");
         Avatar rico = new Avatar(6, ruta("rico_funado.jpg"), "te van a funar");
-        Avatar buzz = new Avatar(7, ruta("buzz_vaso.jpg"), "hasta la garganta");
+        Avatar buzz = new Avatar(7, ruta("buzz_vaso.jpg"), "tortas de papaya");
         Avatar ostin = new Avatar(8, ruta("ostin_mmmmm.jpg"), "MMMMM");
 
         avatares.add(basico);

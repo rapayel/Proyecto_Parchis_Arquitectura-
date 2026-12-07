@@ -18,19 +18,51 @@ public class Partida {
     private Tablero tablero;
     private List<Jugador> jugadores;
     private int idJugadorTurnoAct;
+    private final int numeroParaSacarFicha;
+    private final int casillasSegurasPorAla;
+    private final int fichasPorJugador;
 
     public Partida(List<Jugador> jugadores) {
+        this(jugadores, 5, 1, cantidadFichasInicial(jugadores));
+    }
+
+    public Partida(
+            List<Jugador> jugadores,
+            int numeroParaSacarFicha,
+            int casillasSegurasPorAla,
+            int fichasPorJugador) {
         if (jugadores == null || jugadores.size() < 2 || jugadores.size() > 4) {
             throw new IllegalArgumentException("La partida requiere entre 2 y 4 jugadores.");
+        }
+        if (numeroParaSacarFicha < 1 || numeroParaSacarFicha > 6
+                || casillasSegurasPorAla < 1 || casillasSegurasPorAla > 5
+                || fichasPorJugador < 3 || fichasPorJugador > 6) {
+            throw new IllegalArgumentException("La configuración de la partida no es válida.");
         }
         this.idPartida = UUID.randomUUID().toString();
         this.estado = "EN_ESPERA";
         this.jugadores = new ArrayList<>(jugadores);
+        this.numeroParaSacarFicha = numeroParaSacarFicha;
+        this.casillasSegurasPorAla = casillasSegurasPorAla;
+        this.fichasPorJugador = fichasPorJugador;
+        for (Jugador jugador : this.jugadores) {
+            jugador.configurarCantidadFichas(fichasPorJugador);
+        }
+    }
+
+    private static int cantidadFichasInicial(List<Jugador> jugadores) {
+        return jugadores == null || jugadores.isEmpty() || jugadores.get(0) == null
+                ? 4
+                : jugadores.get(0).getFichas().size();
     }
 
     public Tablero inicializarTablero() {
         Collections.shuffle(this.jugadores); // orden aleatorio de turnos
-        this.tablero = new Tablero(this.jugadores, 5, 1);
+        this.tablero = new Tablero(
+                this.jugadores,
+                numeroParaSacarFicha,
+                casillasSegurasPorAla,
+                fichasPorJugador);
         return this.tablero;
     }
 

@@ -230,6 +230,10 @@ public class Interpretador {
             throw new IllegalStateException("Solo el primer jugador puede crear esta sala.");
         }
         validarConfiguracion(dto);
+        juego.configurarPartida(
+                dto.getFichasPorJugador(),
+                dto.getCasillasSegurasPorAla(),
+                dto.getNumeroSalidaDado());
         UnirsePartidaDTO perfil = new UnirsePartidaDTO(
                 dto.getNombreAnfitrion(),
                 dto.getAvatarAnfitrion(),

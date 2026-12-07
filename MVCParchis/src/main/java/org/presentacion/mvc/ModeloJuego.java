@@ -350,7 +350,8 @@ public class ModeloJuego implements IModeloLectura {
         if (idJugadorTurnoActual != idJugadorLocal || !dadoLanzadoEnTurno || solicitudPendiente) {
             throw new IllegalStateException("No puedes seleccionar una ficha en este momento.");
         }
-        if (idFicha < idJugadorLocal * 10 + 1 || idFicha > idJugadorLocal * 10 + 4) {
+        if (idFicha < idJugadorLocal * 10 + 1
+                || idFicha > idJugadorLocal * 10 + fichasPorJugador) {
             throw new IllegalArgumentException("La ficha seleccionada no pertenece a este jugador.");
         }
         idFichaSeleccionada = -1;

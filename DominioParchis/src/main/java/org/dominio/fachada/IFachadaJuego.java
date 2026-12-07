@@ -13,6 +13,7 @@ public interface IFachadaJuego {
     public ResultadoLanzarDadoDTO lanzarDado(LanzarDadoDTO dto);
     public ResultadoSeleccionarFichaDTO seleccionarFicha(SeleccionarFichaDTO dto);
     public ClasificacionFinalDTO obtenerClasificacionFinal();
+    public void configurarPartida(int fichasPorJugador, int casillasSegurasPorAla, int numeroSalidaDado);
     
     public resIniciarPartidaDTO iniciarPartida(IniciarPartidaDTO dto);
     public resIniciarPartidaDTO iniciarPartidaAutomatica();
