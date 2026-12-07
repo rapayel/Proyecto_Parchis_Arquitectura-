@@ -51,6 +51,9 @@ public interface IModeloLectura {
     int getIdAnfitrion();
     boolean isSolicitudUnionPendiente();
     int getIdSolicitudUnion();
+    String getNombreSolicitudUnion();
+    int getAvatarSolicitudUnion();
+    int getColorSolicitudUnion();
     boolean isInicioPendiente();
     int getSolicitanteInicio();
     boolean isConfirmacionPendienteLocal();

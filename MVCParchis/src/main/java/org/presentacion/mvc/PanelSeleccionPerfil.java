@@ -14,7 +14,7 @@ public final class PanelSeleccionPerfil extends JPanel {
 
     public PanelSeleccionPerfil() {
         super(new GridLayout(3, 2, 8, 8));
-        Integer[] avatares = new Integer[12];
+        Integer[] avatares = new Integer[AvataresCompartidos.cantidad()];
         String[] colores = new String[ColoresPerfil.cantidad()];
         for (int i = 0; i < avatares.length; i++) {
             avatares[i] = i + 1;
@@ -33,11 +33,11 @@ public final class PanelSeleccionPerfil extends JPanel {
                     boolean isSelected,
                     boolean cellHasFocus) {
                 super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
-                setText("Avatar " + value);
+                setText(AvataresCompartidos.nombre((Integer) value));
                 return this;
             }
         });
-        avatar.setSelectedIndex((int) (Math.random() * 12));
+        avatar.setSelectedIndex((int) (Math.random() * avatares.length));
         color.setSelectedIndex((int) (Math.random() * ColoresPerfil.cantidad()));
         add(new JLabel("Nombre:"));
         add(nombre);

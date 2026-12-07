@@ -1,3 +1,7 @@
-/DTOParchis/bin/target/
+/DTOParchis/target/
 /InterpretadorCliente/target/
 /InterpretadorServidor/target/
+/ComponenteConexion/target
+/DominioParchis/target
+/MVCParchis/target
+

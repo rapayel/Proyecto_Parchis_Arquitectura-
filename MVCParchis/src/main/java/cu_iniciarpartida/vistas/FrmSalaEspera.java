@@ -9,7 +9,11 @@ import java.awt.GradientPaint;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.GridLayout;
+import java.awt.RenderingHints;
+import java.awt.geom.Ellipse2D;
+import java.awt.image.BufferedImage;
 import javax.swing.BorderFactory;
+import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -19,6 +23,7 @@ import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import org.presentacion.interfaces.IModeloLectura;
 import org.presentacion.interfaces.Observador;
+import org.presentacion.mvc.AvataresCompartidos;
 import org.presentacion.mvc.ControladorJuego;
 import org.presentacion.mvc.MainJuego;
 import org.presentacion.mvc.ModeloJuego;
@@ -34,6 +39,7 @@ public final class FrmSalaEspera extends JFrame implements Observador {
     private static final Color COLOR_FONDO_1 = new Color(0xA04AD6);
     private static final Color COLOR_FONDO_2 = new Color(0x71187C);
     private static final Color VERDE = new Color(32, 140, 60);
+    private static final Color ROJO = new Color(220, 60, 60);
     private static final Color GRIS = new Color(150, 150, 160);
 
     private final ModeloJuego modelo;
@@ -42,6 +48,10 @@ public final class FrmSalaEspera extends JFrame implements Observador {
     private final JLabel lblEstado = new JLabel(" ", SwingConstants.CENTER);
     private final JLabel lblJugadores = new JLabel("Jugadores conectados: 0/4", SwingConstants.CENTER);
     private final JPanel panelJugadores = new JPanel(new GridLayout(2, 2, 12, 12));
+    private final JPanel panelSolicitud = new JPanel(new BorderLayout(10, 6));
+    private final JLabel lblSolicitud = new JLabel(" ", SwingConstants.CENTER);
+    private final JButton btnAceptar = crearBoton("Aceptar", VERDE);
+    private final JButton btnRechazar = crearBoton("Rechazar", ROJO);
     private final JButton btnIniciar = crearBoton("Iniciar partida", VERDE);
     private final JButton btnSalir = crearBoton("Salir", GRIS);
     private boolean tableroAbierto;
@@ -92,7 +102,12 @@ public final class FrmSalaEspera extends JFrame implements Observador {
 
         lblJugadores.setFont(new Font("SansSerif", Font.BOLD, 18));
         lblJugadores.setForeground(Color.WHITE);
-        centro.add(lblJugadores, BorderLayout.NORTH);
+
+        JPanel norte = new JPanel(new BorderLayout(6, 6));
+        norte.setOpaque(false);
+        norte.add(lblJugadores, BorderLayout.NORTH);
+        norte.add(crearPanelSolicitud(), BorderLayout.SOUTH);
+        centro.add(norte, BorderLayout.NORTH);
 
         panelJugadores.setOpaque(false);
         centro.add(panelJugadores, BorderLayout.CENTER);
@@ -115,6 +130,35 @@ public final class FrmSalaEspera extends JFrame implements Observador {
 
         setSize(760, 460);
         setLocationRelativeTo(null);
+    }
+
+    /** Panel que aparece solo cuando un jugador pide unirse y el admin debe responder. */
+    private JPanel crearPanelSolicitud() {
+        panelSolicitud.setOpaque(true);
+        panelSolicitud.setBackground(new Color(20, 24, 48, 235));
+        panelSolicitud.setBorder(BorderFactory.createEmptyBorder(10, 14, 10, 14));
+
+        lblSolicitud.setFont(new Font("SansSerif", Font.BOLD, 15));
+        lblSolicitud.setForeground(Color.WHITE);
+        lblSolicitud.setHorizontalAlignment(SwingConstants.LEFT);
+        panelSolicitud.add(lblSolicitud, BorderLayout.CENTER);
+
+        JPanel botones = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        botones.setOpaque(false);
+        btnAceptar.setPreferredSize(new Dimension(130, 38));
+        btnRechazar.setPreferredSize(new Dimension(130, 38));
+        btnAceptar.addActionListener(e -> responderSolicitud(true));
+        btnRechazar.addActionListener(e -> responderSolicitud(false));
+        botones.add(btnAceptar);
+        botones.add(btnRechazar);
+        panelSolicitud.add(botones, BorderLayout.EAST);
+
+        panelSolicitud.setVisible(false);
+        return panelSolicitud;
+    }
+
+    private void responderSolicitud(boolean aceptar) {
+        controlador.responderSolicitudUnion(modelo.getIdSolicitudUnion(), aceptar);
     }
 
     private static JButton crearBoton(String texto, Color color) {
@@ -162,11 +206,20 @@ public final class FrmSalaEspera extends JFrame implements Observador {
         }
         int conectados = Math.max(0, m.getNumeroJugadores());
         lblJugadores.setText("Jugadores conectados: " + conectados + "/4");
-        reconstruirJugadores(conectados);
+        reconstruirJugadores(m, conectados);
 
         boolean esAdmin = m.getIdJugadorLocal() == 1;
+        boolean haySolicitud = esAdmin && m.isSolicitudUnionPendiente();
+        panelSolicitud.setVisible(haySolicitud);
+        if (haySolicitud) {
+            lblSolicitud.setText("Solicitud de "
+                    + m.getNombreSolicitudUnion()
+                    + " (avatar " + m.getAvatarSolicitudUnion() + ") quiere unirse.");
+            lblSolicitud.setIcon(iconoAvatar(m.getAvatarSolicitudUnion(), 40));
+        }
         boolean puedeIniciar = esAdmin
                 && !m.isPartidaIniciada()
+                && !haySolicitud
                 && m.isConexionActiva()
                 && conectados >= 2
                 && conectados <= 4;
@@ -177,7 +230,9 @@ public final class FrmSalaEspera extends JFrame implements Observador {
         if (estado == null || estado.isBlank()) {
             estado = "Esperando jugadores...";
         }
-        if (esAdmin && !m.isPartidaIniciada() && conectados >= 2 && conectados < 4) {
+        if (haySolicitud) {
+            estado = "Hay una solicitud para unirse. Acepta o rechaza antes de iniciar.";
+        } else if (esAdmin && !m.isPartidaIniciada() && conectados >= 2 && conectados < 4) {
             estado = "Hay " + conectados + " jugadores. Puedes iniciar la partida (se pedirÃ¡ confirmaciÃ³n).";
         } else if (esAdmin && !m.isPartidaIniciada() && conectados < 2) {
             estado = "Esperando a que se conecten mÃ¡s jugadores (mÃ­nimo 2)...";
@@ -199,20 +254,41 @@ public final class FrmSalaEspera extends JFrame implements Observador {
         }
     }
 
-    private void reconstruirJugadores(int conectados) {
+    /** Avatar del catálogo, recortado en círculo y escalado. */
+    private static ImageIcon iconoAvatar(int avatarId, int lado) {
+        BufferedImage imagen = AvataresCompartidos.obtener(avatarId);
+        if (imagen == null) {
+            return null;
+        }
+        BufferedImage circular = new BufferedImage(lado, lado, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = circular.createGraphics();
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g.setClip(new Ellipse2D.Float(0, 0, lado, lado));
+        g.drawImage(imagen, 0, 0, lado, lado, null);
+        g.dispose();
+        return new ImageIcon(circular);
+    }
+
+    private void reconstruirJugadores(IModeloLectura m, int conectados) {
         panelJugadores.removeAll();
         for (int i = 1; i <= 4; i++) {
             boolean ocupado = i <= conectados;
             JLabel tarjeta = new JLabel(
                     ocupado ? ("Jugador " + i + (i == 1 ? " (admin)" : "")) : "Lugar libre",
                     SwingConstants.CENTER);
+            if (ocupado) {
+                tarjeta.setIcon(iconoAvatar(m.getAvatarJugador(i), 48));
+                tarjeta.setHorizontalTextPosition(SwingConstants.RIGHT);
+                tarjeta.setVerticalTextPosition(SwingConstants.CENTER);
+                tarjeta.setIconTextGap(12);
+            }
             tarjeta.setOpaque(true);
             tarjeta.setBackground(ocupado ? new Color(255, 255, 255, 235) : new Color(255, 255, 255, 120));
             tarjeta.setForeground(new Color(40, 40, 40));
             tarjeta.setFont(new Font("SansSerif", Font.BOLD, 16));
             tarjeta.setBorder(BorderFactory.createCompoundBorder(
                     BorderFactory.createLineBorder(new Color(220, 220, 220), 1, true),
-                    BorderFactory.createEmptyBorder(20, 10, 20, 10)));
+                    BorderFactory.createEmptyBorder(16, 12, 16, 12)));
             panelJugadores.add(tarjeta);
         }
         panelJugadores.revalidate();

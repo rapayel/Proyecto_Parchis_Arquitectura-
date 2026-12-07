@@ -8,6 +8,7 @@ import cu_unirsepartida.modelo.PerfilUnion;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 import modelos.PerfilJugador;
+import org.presentacion.mvc.AvataresCompartidos;
 
 /**
  * punto de entrada de la pantalla de inicio
@@ -58,13 +59,19 @@ public final class InicioJuego {
         PerfilJugador perfil = configPerfil.getPerfil();
         return new PerfilUnion(
                 perfil.getUsername(),
-                perfil.getAvatar() == null ? 0 : perfil.getAvatar().getIdAvatar());
+                avatarIdSeguro(perfil.getAvatar() == null ? 0 : perfil.getAvatar().getIdAvatar()));
     }
 
     private static PerfilAnfitrion perfilParaCrear(ControladorConfiguracion configPerfil) {
         PerfilJugador perfil = configPerfil.getPerfil();
-        int avatarId = perfil.getAvatar() == null ? 0 : perfil.getAvatar().getIdAvatar();
+        int avatarId = avatarIdSeguro(
+                perfil.getAvatar() == null ? 0 : perfil.getAvatar().getIdAvatar());
         int colorId = configPerfil.getColoresJuego().getColores().get(0).getIdColor();
         return new PerfilAnfitrion(perfil.getUsername(), avatarId, colorId);
+    }
+
+    /** El id debe existir en el catálogo de Configurar Perfil. */
+    private static int avatarIdSeguro(int avatarId) {
+        return avatarId >= 1 && avatarId <= AvataresCompartidos.cantidad() ? avatarId : 1;
     }
 }

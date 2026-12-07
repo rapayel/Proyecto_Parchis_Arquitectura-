@@ -499,6 +499,12 @@ public class ModeloJuego implements IModeloLectura {
     @Override
     public synchronized int getIdSolicitudUnion() { return idSolicitudUnion; }
     @Override
+    public synchronized String getNombreSolicitudUnion() { return nombreSolicitudUnion; }
+    @Override
+    public synchronized int getAvatarSolicitudUnion() { return avatarSolicitudUnion; }
+    @Override
+    public synchronized int getColorSolicitudUnion() { return colorSolicitudUnion; }
+    @Override
     public synchronized boolean isInicioPendiente() { return inicioPendiente; }
     @Override
     public synchronized int getSolicitanteInicio() { return solicitanteInicio; }
