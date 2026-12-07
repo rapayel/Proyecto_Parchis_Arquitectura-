@@ -143,24 +143,27 @@ public class ModeloJuego implements IModeloLectura {
             throw new IllegalStateException("El servidor cambió el jugador asignado a esta conexión.");
         }
 
-        numeroJugadores = asignacion.getNumeroJugadores();
         idJugadorLocal = asignacion.getIdJugador();
         fichasPorJugador = asignacion.getFichasPorJugador();
         casillasSegurasPorAla = asignacion.getCasillasSegurasPorAla();
         numeroSalidaDado = asignacion.getNumeroSalidaDado();
 
-        // El servidor vuelve a enviar la asignación cuando la partida arranca.
-        // No se puede pisar el estado con "false" ni borrar la sala: es lo que
-        // impedía que el tablero apareciera en los clientes.
+        // Al iniciar, la asignación sigue llevando la capacidad de la sala;
+        // el número real de participantes viene del estado y del inicio.
         boolean yaIniciada = partidaIniciada || asignacion.isPartidaIniciada();
         partidaIniciada = yaIniciada;
         if (!yaIniciada) {
+            numeroJugadores = asignacion.getNumeroJugadores();
             nombresJugadores = new String[numeroJugadores];
             avataresJugadores = new int[numeroJugadores];
             coloresJugadores = new int[numeroJugadores];
             votosInicio = new int[numeroJugadores];
             mensajeEstado = "Conectado. Registra tu perfil para unirte a la sala.";
         } else {
+            int registrados = numeroRegistrados();
+            if (registrados >= 2 && registrados <= 4) {
+                numeroJugadores = registrados;
+            }
             mensajeEstado = "Partida iniciada";
         }
     }
