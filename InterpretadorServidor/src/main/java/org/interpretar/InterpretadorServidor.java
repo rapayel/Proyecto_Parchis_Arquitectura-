@@ -1,16 +1,17 @@
 package org.interpretar;
 
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
 import java.io.UncheckedIOException;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import org.dominio.entidades.Ficha;
 import org.dominio.entidades.Jugador;
 import org.dominio.entidades.Sala;
 import org.dominio.fachada.FachadaJuego;
 import org.code_desc.CodeDesc;
 import org.dtos.AsignacionJugadorDTO;
-import org.dtos.resIniciarPartidaDTO;
 import org.entrada.Receptor;
 import org.entrada.ServidorTCP;
 
@@ -65,7 +66,15 @@ public final class InterpretadorServidor {
                     configuracion[2] = creada.getNumeroSalidaDado();
                 },
                 CAPACIDAD_MAXIMA,
-                servidor::marcarPartidaIniciada
+                servidor::marcarPartidaIniciada,
+                idsRegistrados -> {
+                    Set<Integer> participantes = new HashSet<>(idsRegistrados);
+                    for (Jugador jugador : sala.obtenerListaJugadores()) {
+                        if (!participantes.contains(jugador.getId())) {
+                            sala.eliminarJugador(jugador.getId());
+                        }
+                    }
+                }
         );
 
         // La sala arranca vacía: cada jugador entra cuando su cliente se conecta.
@@ -80,21 +89,6 @@ public final class InterpretadorServidor {
             sala.eliminarJugador(idJugador);
             System.out.println("[InterpretadorServidor] Jugador " + idJugador
                     + " salió de la sala. Total: " + sala.cantidadJugadores());
-        });
-
-        // Autoinicio del CU "Iniciar Partida" cuando la sala se llena con 4 jugadores.
-        servidor.setAlLlenarseSala(() -> {
-            resIniciarPartidaDTO inicio = fachada.iniciarPartidaAutomatica();
-            if (!inicio.isExito()) {
-                System.err.println("[InterpretadorServidor] No se pudo iniciar automáticamente: "
-                        + inicio.getMensaje());
-                return;
-            }
-            byte[] bytes = CodeDesc.objetoABytes(inicio);
-            if (bytes != null) {
-                servidor.enviarATodos(bytes);
-            }
-            servidor.marcarPartidaIniciada();
         });
 
         servidor.addObserver(new Receptor(interpretador::procesarEntrada));

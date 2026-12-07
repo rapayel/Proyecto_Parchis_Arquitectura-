@@ -1,6 +1,8 @@
 package org.interpretar;
 
 import java.io.UncheckedIOException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import org.code_desc.CodeDesc;
@@ -31,6 +33,7 @@ public class Interpretador {
     private final Consumer<byte[]> difusor;
     private final BiConsumer<Integer, byte[]> enviadorDeErrores;
     private final Consumer<PartidaCreadaDTO> partidaCreada;
+    private final Consumer<List<Integer>> sincronizarParticipantes;
     private final Runnable notificarPartidaIniciada;
     private final int capacidad;
     private final String[] nombres;
@@ -80,6 +83,18 @@ public class Interpretador {
             Consumer<PartidaCreadaDTO> partidaCreada,
             int capacidad,
             Runnable notificarPartidaIniciada) {
+        this(juego, difusor, enviadorDeErrores, partidaCreada, capacidad,
+                notificarPartidaIniciada, participantes -> {});
+    }
+
+    public Interpretador(
+            IFachadaJuego juego,
+            Consumer<byte[]> difusor,
+            BiConsumer<Integer, byte[]> enviadorDeErrores,
+            Consumer<PartidaCreadaDTO> partidaCreada,
+            int capacidad,
+            Runnable notificarPartidaIniciada,
+            Consumer<List<Integer>> sincronizarParticipantes) {
         if (juego == null || difusor == null || enviadorDeErrores == null) {
             throw new IllegalArgumentException("La fachada y los canales de respuesta son obligatorios.");
         }
@@ -89,10 +104,14 @@ public class Interpretador {
         if (notificarPartidaIniciada == null) {
             throw new IllegalArgumentException("El notificador de inicio de partida es obligatorio.");
         }
+        if (sincronizarParticipantes == null) {
+            throw new IllegalArgumentException("El sincronizador de participantes es obligatorio.");
+        }
         this.juego = juego;
         this.difusor = difusor;
         this.enviadorDeErrores = enviadorDeErrores;
         this.partidaCreada = partidaCreada;
+        this.sincronizarParticipantes = sincronizarParticipantes;
         this.notificarPartidaIniciada = notificarPartidaIniciada;
         this.capacidad = capacidad;
         this.nombres = new String[capacidad];
@@ -150,6 +169,7 @@ public class Interpretador {
             }
             if (solicitud instanceof IniciarPartidaDTO iniciar) {
                 validarJugadorAsignado(idJugadorAsignado, iniciar.getIdJugadorAdmin());
+                sincronizarParticipantesRegistrados();
                 resIniciarPartidaDTO resultado = juego.iniciarPartida(iniciar);
                 if ("SOLICITAR_CONFIRMACION".equals(resultado.getMensaje())) {
                     difundir(new solicitudConfirmacionDTO(
@@ -172,6 +192,7 @@ public class Interpretador {
                             false, "Inicio de partida cancelado.", new int[0], -1, 0));
                     return;
                 }
+                sincronizarParticipantesRegistrados();
                 resIniciarPartidaDTO inicio = juego.confirmarEIniciarSiCorresponde();
                 if (!inicio.isExito()) {
                     return; // faltan confirmaciones
@@ -421,6 +442,12 @@ public class Interpretador {
         if (participantes < 2) {
             throw new IllegalStateException("Se necesitan al menos dos jugadores para iniciar.");
         }
+        sincronizarParticipantesRegistrados();
+        resIniciarPartidaDTO resultado = juego.iniciarPartidaAutomatica();
+        if (!resultado.isExito()) {
+            throw new IllegalStateException(resultado.getMensaje());
+        }
+        difundir(resultado);
         PartidaCreadaDTO creada = new PartidaCreadaDTO(
                 configuracionPartida.getFichasPorJugador(),
                 configuracionPartida.getCasillasSegurasPorAla(),
@@ -434,6 +461,16 @@ public class Interpretador {
         inicioPendiente = false;
         solicitanteInicio = 0;
         limpiarVotos();
+    }
+
+    private void sincronizarParticipantesRegistrados() {
+        List<Integer> participantes = new ArrayList<>();
+        for (int i = 0; i < nombres.length; i++) {
+            if (nombres[i] != null) {
+                participantes.add(i + 1);
+            }
+        }
+        sincronizarParticipantes.accept(List.copyOf(participantes));
     }
 
     private void validarConfiguracion(CrearPartidaDTO dto) {
