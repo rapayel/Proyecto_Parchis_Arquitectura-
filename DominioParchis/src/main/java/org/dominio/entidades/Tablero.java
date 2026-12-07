@@ -90,8 +90,8 @@ public class Tablero {
     }
 
     private boolean esCasillaSegura(int posicion) {
-        for (int i = 0; i < jugadores.size(); i++) {
-            if (posicion == obtenerCasillaSalida(i)) {
+        for (Jugador jugador : jugadores) {
+            if (posicion == obtenerCasillaSalidaJugador(jugador)) {
                 return true;
             }
         }
@@ -374,8 +374,8 @@ public class Tablero {
     }
 
     private int obtenerCasillaSalidaJugador(Jugador jugador) {
-        int indice = jugadores.indexOf(jugador);
-        if (indice < 0) {
+        int indice = jugador.getId() - 1;
+        if (!jugadores.contains(jugador) || indice < 0 || indice >= jugadores.size()) {
             throw new IllegalArgumentException("El jugador no pertenece a esta partida.");
         }
         return obtenerCasillaSalida(indice);

@@ -249,9 +249,6 @@ public class PanelTablero extends JPanel {
         for (FichaVista f : fichas) {
             if (f.getCasillaActual() > 0) {
                 int posicion = f.getCasillaActual();
-                if (posicion == 76) {
-                    continue;
-                }
                 long clave = posicion > 68 && posicion < 76
                         ? ((long) f.getIdJugador() << 32) | posicion
                         : posicion;
@@ -267,6 +264,10 @@ public class PanelTablero extends JPanel {
             if (n < 2) continue;
             FichaVista primera = grupo.get(0);
             int posicion = primera.getCasillaActual();
+            if (posicion == 76) {
+                distribuirFichasEnMeta(grupo);
+                continue;
+            }
             boolean horizontal = posicion > 68 && posicion < 76
                     ? (brazoDeJugador(primera.getIdJugador()) % 2 == 0)
                     : (brazoDeCasilla(posicion) % 2 == 0);
@@ -288,6 +289,26 @@ public class PanelTablero extends JPanel {
             }
         }
     }
+
+    private void distribuirFichasEnMeta(List<FichaVista> grupo) {
+        int columnas = (int) Math.ceil(Math.sqrt(grupo.size()));
+        int filas = (grupo.size() + columnas - 1) / columnas;
+        double paso = grupo.get(0).getRadio() * 2.1;
+        double centroX = grupo.get(0).getX();
+        double centroY = grupo.get(0).getY();
+
+        for (int i = 0; i < grupo.size(); i++) {
+            int fila = i / columnas;
+            int totalEnFila = fila == filas - 1
+                    ? grupo.size() - fila * columnas
+                    : columnas;
+            int columna = i % columnas;
+            double x = centroX + (columna - (totalEnFila - 1) / 2.0) * paso;
+            double y = centroY + (fila - (filas - 1) / 2.0) * paso;
+            grupo.get(i).setPosicion(x, y);
+        }
+    }
+
     private int brazoDeCasilla(int casilla) {
         for (int k = 0; k < 4; k++) {
             for (int r = 0; r < 8; r++) {

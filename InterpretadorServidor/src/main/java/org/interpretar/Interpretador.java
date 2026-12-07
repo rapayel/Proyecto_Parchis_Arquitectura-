@@ -213,6 +213,9 @@ public class Interpretador {
                 validarPartidaIniciada();
                 ResultadoSeleccionarFichaDTO resultado = juego.seleccionarFicha(seleccionarFicha);
                 difundir(resultado);
+                if (resultado.isGanador()) {
+                    difundir(juego.obtenerClasificacionFinal());
+                }
             } else {
                 throw new IllegalArgumentException(
                         "Tipo de DTO de solicitud no soportado: " + solicitud.getClass().getName());

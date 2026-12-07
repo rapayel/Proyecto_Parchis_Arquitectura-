@@ -6,10 +6,13 @@ package org.dominio.fachada;
 
 import org.dominio.control.ControlPartida;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import org.dominio.entidades.Jugador;
 import org.dominio.entidades.Partida;
 
 import org.dominio.entidades.Sala;
+import org.dtos.ClasificacionFinalDTO;
 import org.dtos.ResultadoLanzarDadoDTO;
 import org.dtos.SeleccionarFichaDTO;
 import org.dtos.LanzarDadoDTO;
@@ -86,6 +89,21 @@ public class FachadaJuego implements IFachadaJuego {
                 res.cambioTurno(),
                 res.esGanador()
         );
+    }
+
+    @Override
+    public ClasificacionFinalDTO obtenerClasificacionFinal() {
+        if (tablero == null) {
+            throw new IllegalStateException("La partida todavía no ha iniciado.");
+        }
+        List<Jugador> clasificacion = tablero.obtenerClasificacionFinal();
+        int[] ids = new int[clasificacion.size()];
+        int[] puntos = new int[clasificacion.size()];
+        for (int i = 0; i < clasificacion.size(); i++) {
+            ids[i] = clasificacion.get(i).getId();
+            puntos[i] = clasificacion.get(i).getPuntos();
+        }
+        return new ClasificacionFinalDTO(ids, puntos);
     }
 
     @Override
