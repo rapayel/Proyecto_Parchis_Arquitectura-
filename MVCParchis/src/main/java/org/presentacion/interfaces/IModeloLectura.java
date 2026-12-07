@@ -46,6 +46,7 @@ public interface IModeloLectura {
     String getMensajeError();
     long getVersionMensajeError();
     boolean isJugadorRegistrado();
+    boolean isJugadorRegistrado(int idJugador);
     boolean isSolicitudUnionEnviada();
     boolean isConfigurada();
     int getIdAnfitrion();

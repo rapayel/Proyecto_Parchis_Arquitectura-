@@ -24,6 +24,7 @@ import javax.swing.SwingUtilities;
 import org.presentacion.interfaces.IModeloLectura;
 import org.presentacion.interfaces.Observador;
 import org.presentacion.mvc.AvataresCompartidos;
+import org.presentacion.mvc.ColoresPerfil;
 import org.presentacion.mvc.ControladorJuego;
 import org.presentacion.mvc.MainJuego;
 import org.presentacion.mvc.ModeloJuego;
@@ -204,9 +205,11 @@ public final class FrmSalaEspera extends JFrame implements Observador {
         if (tableroAbierto) {
             return;
         }
-        int conectados = Math.max(0, m.getNumeroJugadores());
-        lblJugadores.setText("Jugadores conectados: " + conectados + "/4");
-        reconstruirJugadores(m, conectados);
+        // Igual que en la sala del invitado: se cuentan los nombres recibidos
+        // en el EstadoSalaDTO, no la capacidad de la sala.
+        int inscritos = contarInscritos(m);
+        lblJugadores.setText("Jugadores inscritos: " + inscritos + "/4");
+        reconstruirJugadores(m);
 
         boolean esAdmin = m.getIdJugadorLocal() == 1;
         boolean haySolicitud = esAdmin && m.isSolicitudUnionPendiente();
@@ -221,8 +224,8 @@ public final class FrmSalaEspera extends JFrame implements Observador {
                 && !m.isPartidaIniciada()
                 && !haySolicitud
                 && m.isConexionActiva()
-                && conectados >= 2
-                && conectados <= 4;
+                && inscritos >= 2
+                && inscritos <= 4;
         btnIniciar.setVisible(esAdmin);
         btnIniciar.setEnabled(puedeIniciar);
 
@@ -232,10 +235,10 @@ public final class FrmSalaEspera extends JFrame implements Observador {
         }
         if (haySolicitud) {
             estado = "Hay una solicitud para unirse. Acepta o rechaza antes de iniciar.";
-        } else if (esAdmin && !m.isPartidaIniciada() && conectados >= 2 && conectados < 4) {
-            estado = "Hay " + conectados + " jugadores. Puedes iniciar la partida (se pedirÃ¡ confirmaciÃ³n).";
-        } else if (esAdmin && !m.isPartidaIniciada() && conectados < 2) {
-            estado = "Esperando a que se conecten mÃ¡s jugadores (mÃ­nimo 2)...";
+        } else if (esAdmin && !m.isPartidaIniciada() && inscritos >= 2 && inscritos < 4) {
+            estado = "Hay " + inscritos + " jugadores. Puedes iniciar la partida (se pedirá confirmación).";
+        } else if (esAdmin && !m.isPartidaIniciada() && inscritos < 2) {
+            estado = "Esperando a que se conecten más jugadores (mínimo 2)...";
         }
         lblEstado.setText(estado);
 
@@ -269,26 +272,81 @@ public final class FrmSalaEspera extends JFrame implements Observador {
         return new ImageIcon(circular);
     }
 
-    private void reconstruirJugadores(IModeloLectura m, int conectados) {
+    private static int contarInscritos(IModeloLectura m) {
+        int total = 0;
+        for (int i = 1; i <= 4; i++) {
+            if (m.isJugadorRegistrado(i)) {
+                total++;
+            }
+        }
+        return total;
+    }
+
+    /** Punto de color igual al que muestra la sala del invitado. */
+    private static JPanel crearPuntoColor(int colorId) {
+        Color color = colorId >= 1 && colorId <= ColoresPerfil.cantidad()
+                ? ColoresPerfil.obtener(colorId)
+                : new Color(180, 180, 185);
+        JPanel punto = new JPanel() {
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setColor(color);
+                g2.fillOval(0, 0, getWidth() - 1, getHeight() - 1);
+                g2.dispose();
+            }
+        };
+        punto.setOpaque(false);
+        punto.setPreferredSize(new Dimension(14, 14));
+        return punto;
+    }
+
+    /**
+     * Misma información que recibe la sala del invitado: nombre, avatar y color
+     * del EstadoSalaDTO. Antes se mostraba "Jugador N" y se deducía el avatar
+     * del índice, por eso las dos ventanas no coincidían.
+     */
+    private void reconstruirJugadores(IModeloLectura m) {
         panelJugadores.removeAll();
         for (int i = 1; i <= 4; i++) {
-            boolean ocupado = i <= conectados;
-            JLabel tarjeta = new JLabel(
-                    ocupado ? ("Jugador " + i + (i == 1 ? " (admin)" : "")) : "Lugar libre",
-                    SwingConstants.CENTER);
+            boolean ocupado = m.isJugadorRegistrado(i);
+            StringBuilder texto = new StringBuilder();
             if (ocupado) {
-                tarjeta.setIcon(iconoAvatar(m.getAvatarJugador(i), 48));
-                tarjeta.setHorizontalTextPosition(SwingConstants.RIGHT);
-                tarjeta.setVerticalTextPosition(SwingConstants.CENTER);
-                tarjeta.setIconTextGap(12);
+                texto.append(m.getNombreJugador(i));
+                if (i == 1) {
+                    texto.append(" (admin)");
+                }
+                if (i == m.getIdJugadorLocal()) {
+                    texto.append(" (tú)");
+                }
+            } else {
+                texto.append("Lugar libre");
             }
+
+            JLabel etiqueta = new JLabel(
+                    texto.toString(),
+                    ocupado ? iconoAvatar(m.getAvatarJugador(i), 48) : null,
+                    ocupado ? SwingConstants.LEFT : SwingConstants.CENTER);
+            etiqueta.setHorizontalTextPosition(SwingConstants.RIGHT);
+            etiqueta.setVerticalTextPosition(SwingConstants.CENTER);
+            etiqueta.setIconTextGap(12);
+            etiqueta.setForeground(new Color(40, 40, 40));
+            etiqueta.setFont(new Font("SansSerif", Font.BOLD, 16));
+
+            JPanel tarjeta = new JPanel(new BorderLayout(10, 0));
             tarjeta.setOpaque(true);
             tarjeta.setBackground(ocupado ? new Color(255, 255, 255, 235) : new Color(255, 255, 255, 120));
-            tarjeta.setForeground(new Color(40, 40, 40));
-            tarjeta.setFont(new Font("SansSerif", Font.BOLD, 16));
             tarjeta.setBorder(BorderFactory.createCompoundBorder(
                     BorderFactory.createLineBorder(new Color(220, 220, 220), 1, true),
                     BorderFactory.createEmptyBorder(16, 12, 16, 12)));
+            tarjeta.add(etiqueta, BorderLayout.CENTER);
+            if (ocupado) {
+                JPanel punto = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));
+                punto.setOpaque(false);
+                punto.add(crearPuntoColor(m.getColorJugador(i)));
+                tarjeta.add(punto, BorderLayout.EAST);
+            }
             panelJugadores.add(tarjeta);
         }
         panelJugadores.revalidate();

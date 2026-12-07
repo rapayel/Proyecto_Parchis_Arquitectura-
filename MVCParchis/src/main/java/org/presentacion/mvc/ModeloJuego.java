@@ -474,9 +474,15 @@ public class ModeloJuego implements IModeloLectura {
     public synchronized boolean isPartidaIniciada() { return partidaIniciada; }
     @Override
     public synchronized boolean isJugadorRegistrado() {
-        return idJugadorLocal > 0
-                && idJugadorLocal <= nombresJugadores.length
-                && nombresJugadores[idJugadorLocal - 1] != null;
+        return isJugadorRegistrado(idJugadorLocal);
+    }
+
+    @Override
+    public synchronized boolean isJugadorRegistrado(int idJugador) {
+        return idJugador > 0
+                && idJugador <= nombresJugadores.length
+                && nombresJugadores[idJugador - 1] != null
+                && !nombresJugadores[idJugador - 1].isBlank();
     }
     @Override
     public synchronized boolean isSolicitudUnionEnviada() { return solicitudUnionEnviada; }
