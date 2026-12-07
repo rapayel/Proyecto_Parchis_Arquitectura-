@@ -6,6 +6,7 @@ import cu_crearpartida.interfaces.IConectorCrearPartida;
 import cu_crearpartida.modelo.ModeloCrearPartida;
 import cu_crearpartida.modelo.PerfilAnfitrion;
 import cu_crearpartida.vistas.FrmConfiguracionPartida;
+import cu_iniciarpartida.vistas.SalaEspera;
 import java.io.IOException;
 import java.util.Objects;
 import java.util.ServiceLoader;
@@ -27,7 +28,6 @@ public final class CrearPartida {
 
     private final Supplier<PerfilAnfitrion> perfil;
     private final Runnable alCancelar;
-    private final Runnable alPartidaCreada;
     private final String host;
     private final int puerto;
 
@@ -38,7 +38,6 @@ public final class CrearPartida {
         this(
                 perfil,
                 alCancelar,
-                alPartidaCreada,
                 System.getProperty("parchis.host", "localhost"),
                 Integer.getInteger("parchis.puerto", 5000));
     }
@@ -49,9 +48,16 @@ public final class CrearPartida {
             Runnable alPartidaCreada,
             String host,
             int puerto) {
+        this(perfil, alCancelar, host, puerto);
+    }
+
+    public CrearPartida(
+            Supplier<PerfilAnfitrion> perfil,
+            Runnable alCancelar,
+            String host,
+            int puerto) {
         this.perfil = Objects.requireNonNull(perfil, "El proveedor del perfil es obligatorio.");
         this.alCancelar = Objects.requireNonNull(alCancelar, "La acción de cancelar es obligatoria.");
-        this.alPartidaCreada = Objects.requireNonNull(alPartidaCreada, "La acción de abrir la sala es obligatoria.");
         this.host = host == null || host.isBlank() ? "localhost" : host.trim();
         this.puerto = puerto;
     }
@@ -82,6 +88,8 @@ public final class CrearPartida {
             return;
         }
 
+        Runnable abrirSalaEspera = () -> SalaEspera.crear(modelo, interpretador, alCancelar).setVisible(true);
+
         Consumer<String> errorPorDefecto = mensaje -> JOptionPane.showMessageDialog(
                 null, mensaje, "Configuración de partida", JOptionPane.WARNING_MESSAGE);
         ControladorCrearPartida controlador = new ControladorCrearPartida(
@@ -89,7 +97,7 @@ public final class CrearPartida {
                 new AdaptadorInterpretadorCrearPartida(interpretador, perfil),
                 errorPorDefecto,
                 alCancelar,
-                alPartidaCreada,
+                abrirSalaEspera,
                 () -> conector.desconectar(interpretador));
 
         FrmConfiguracionPartida vista = new FrmConfiguracionPartida(modelo, controlador);

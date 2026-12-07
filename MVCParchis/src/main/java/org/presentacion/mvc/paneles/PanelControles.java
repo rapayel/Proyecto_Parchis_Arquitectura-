@@ -199,7 +199,8 @@ public class PanelControles extends JPanel {
         btnUnirse.setEnabled(!solicitudEnviada);
         btnUnirse.setText(solicitudEnviada ? "Solicitud enviada..." : "Solicitar unirse");
         btnCrear.setVisible(conectado && modelo.puedeCrearPartida());
-        btnSolicitarInicio.setVisible(conectado && registrado && modelo.puedeSolicitarInicio());
+        // En "Iniciar Partida" solo el administrador puede iniciar (botón Iniciar partida).
+        btnSolicitarInicio.setVisible(false);
         boolean puedeConfirmar = conectado && registrado && modelo.isConfirmacionPendienteLocal();
         btnAceptarInicio.setVisible(puedeConfirmar);
         btnRechazarInicio.setVisible(puedeConfirmar);
