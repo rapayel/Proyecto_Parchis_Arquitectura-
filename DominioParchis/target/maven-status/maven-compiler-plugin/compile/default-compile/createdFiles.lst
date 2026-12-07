@@ -6,6 +6,7 @@ org\dominio\entidades\Jugador.class
 org\dominio\fachada\IFachadaJuego.class
 org\dominio\entidades\Ficha.class
 org\dominio\fachada\FachadaJuego.class
+org\dominio\red\RedPartida.class
 org\dominio\control\ControlPartida.class
 org\dominio\entidades\Partida.class
 org\dominio\entidades\Tablero$ResultadoSeleccionarFichaDominio.class
