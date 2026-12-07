@@ -28,16 +28,19 @@ public class CatalogoAvatares {
         Avatar gato = new Avatar(2, ruta("gato_burlon.png"), "Gato Burlón");
         Avatar perro = new Avatar(3, ruta("perroBombilla.png"), "Perro Brillante");
         Avatar nutria = new Avatar(4, ruta("nutriaTiburon.png"), "Nutria Cosplayer");
-        Avatar flit = new Avatar(1, ruta("flit_XD.jpg"), "XD");
-        Avatar rico = new Avatar(2, ruta("rico_funado.jpg"), "te van a funar");
-        Avatar buzz = new Avatar(3, ruta("buzz_vaso.jpg"), "hasta la garganta");
-        Avatar ostin = new Avatar(4, ruta("ostin_mmmmm.jpg"), "MMMMM");
+        Avatar flit = new Avatar(5, ruta("flit_XD.jpg"), "XD");
+        Avatar rico = new Avatar(6, ruta("rico_funado.jpg"), "te van a funar");
+        Avatar buzz = new Avatar(7, ruta("buzz_vaso.jpg"), "hasta la garganta");
+        Avatar ostin = new Avatar(8, ruta("ostin_mmmmm.jpg"), "MMMMM");
 
         avatares.add(basico);
         avatares.add(gato);
         avatares.add(perro);
         avatares.add(nutria);
-        // agregar avatares aqui
+        avatares.add(flit);
+        avatares.add(rico);
+        avatares.add(buzz);
+        avatares.add(ostin);
     }
 
     /** Devuelve la URL del recurso, o null si el archivo no esta en el classpath. */
