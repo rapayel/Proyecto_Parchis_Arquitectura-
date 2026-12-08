@@ -9,6 +9,7 @@ import java.awt.GradientPaint;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.GridLayout;
+import java.awt.Image;
 import java.awt.RenderingHints;
 import java.awt.geom.Ellipse2D;
 import java.awt.image.BufferedImage;
@@ -19,20 +20,21 @@ import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.imageio.ImageIO;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import org.presentacion.interfaces.IModeloLectura;
 import org.presentacion.interfaces.Observador;
 import org.presentacion.mvc.AvataresCompartidos;
-import org.presentacion.mvc.ColoresPerfil;
+import org.presentacion.mvc.ColoresCompartidos;
 import org.presentacion.mvc.ControladorJuego;
 import org.presentacion.mvc.MainJuego;
 import org.presentacion.mvc.ModeloJuego;
 
 /**
- * Sala de espera del anfitriÃ³n.
- * Se muestra despuÃ©s de crear la partida para que los jugadores se conecten
- * y el admin pueda iniciar (con 2 o 3 jugadores se pedirÃ¡ confirmaciÃ³n).
+ * Sala de espera del anfitrión.
+ * Se muestra después de crear la partida para que los jugadores se conecten
+ * y el admin pueda iniciar (con 2 o 3 jugadores se pedirá confirmación).
  */
 public final class FrmSalaEspera extends JFrame implements Observador {
 
@@ -64,6 +66,7 @@ public final class FrmSalaEspera extends JFrame implements Observador {
         this.controlador = controlador;
         this.alVolverInicio = alVolverInicio;
 
+        ColoresCompartidos.recargar();
         setTitle("Sala de espera");
         construirVentana();
         modelo.registrarObservador(this);
@@ -89,34 +92,63 @@ public final class FrmSalaEspera extends JFrame implements Observador {
                 g2.dispose();
             }
         };
-        fondo.setLayout(new BorderLayout(16, 16));
-        fondo.setBorder(BorderFactory.createEmptyBorder(20, 24, 20, 24));
+        fondo.setLayout(new BorderLayout(0, 16));
+        fondo.setBorder(BorderFactory.createEmptyBorder(16, 20, 16, 20));
         setContentPane(fondo);
 
-        JLabel titulo = new JLabel("Sala de espera", SwingConstants.CENTER);
-        titulo.setFont(new Font("SansSerif", Font.BOLD, 34));
+        // Misma cabecera que la sala del invitado: logo y título a la izquierda.
+        JPanel cabecera = new JPanel(new FlowLayout(FlowLayout.LEFT, 14, 0));
+        cabecera.setOpaque(false);
+        try {
+            Image logo = ImageIO.read(getClass().getResource("/logo.png"));
+            if (logo != null) {
+                cabecera.add(new JLabel(new ImageIcon(logo.getScaledInstance(
+                        230, 66, Image.SCALE_SMOOTH))));
+            }
+        } catch (java.io.IOException e) {
+            System.err.println("No se pudo cargar el logo de la sala: " + e.getMessage());
+        }
+        JLabel titulo = new JLabel("Sala de espera");
+        titulo.setFont(new Font("SansSerif", Font.BOLD, 28));
         titulo.setForeground(COLOR_TITULO);
-        fondo.add(titulo, BorderLayout.NORTH);
+        cabecera.add(titulo);
+        fondo.add(cabecera, BorderLayout.NORTH);
 
-        JPanel centro = new JPanel(new BorderLayout(12, 12));
-        centro.setOpaque(false);
+        // Panel claro redondeado, igual que la tarjeta de Unirse a Partida.
+        JPanel tarjeta = new JPanel(new BorderLayout(12, 12)) {
+            @Override
+            protected void paintComponent(Graphics g) {
+                super.paintComponent(g);
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setColor(new Color(255, 255, 255, 235));
+                g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 24, 24);
+                g2.setColor(new Color(220, 220, 220));
+                g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 24, 24);
+                g2.dispose();
+            }
+        };
+        tarjeta.setOpaque(false);
+        tarjeta.setBorder(BorderFactory.createEmptyBorder(18, 20, 18, 20));
 
         lblJugadores.setFont(new Font("SansSerif", Font.BOLD, 18));
-        lblJugadores.setForeground(Color.WHITE);
+        lblJugadores.setForeground(new Color(40, 40, 40));
 
         JPanel norte = new JPanel(new BorderLayout(6, 6));
         norte.setOpaque(false);
         norte.add(lblJugadores, BorderLayout.NORTH);
         norte.add(crearPanelSolicitud(), BorderLayout.SOUTH);
-        centro.add(norte, BorderLayout.NORTH);
+        tarjeta.add(norte, BorderLayout.NORTH);
 
         panelJugadores.setOpaque(false);
-        centro.add(panelJugadores, BorderLayout.CENTER);
+        tarjeta.add(panelJugadores, BorderLayout.CENTER);
 
         lblEstado.setFont(new Font("SansSerif", Font.PLAIN, 15));
-        lblEstado.setForeground(Color.WHITE);
-        centro.add(lblEstado, BorderLayout.SOUTH);
-        fondo.add(centro, BorderLayout.CENTER);
+        lblEstado.setForeground(new Color(40, 40, 40));
+
+        JPanel sur = new JPanel(new BorderLayout(0, 8));
+        sur.setOpaque(false);
+        sur.add(lblEstado, BorderLayout.NORTH);
 
         JPanel acciones = new JPanel(new FlowLayout(FlowLayout.CENTER, 16, 0));
         acciones.setOpaque(false);
@@ -127,20 +159,22 @@ public final class FrmSalaEspera extends JFrame implements Observador {
         });
         acciones.add(btnIniciar);
         acciones.add(btnSalir);
-        fondo.add(acciones, BorderLayout.SOUTH);
+        sur.add(acciones, BorderLayout.SOUTH);
+        tarjeta.add(sur, BorderLayout.SOUTH);
+        fondo.add(tarjeta, BorderLayout.CENTER);
 
-        setSize(760, 460);
+        setSize(1000, 620);
         setLocationRelativeTo(null);
     }
 
     /** Panel que aparece solo cuando un jugador pide unirse y el admin debe responder. */
     private JPanel crearPanelSolicitud() {
         panelSolicitud.setOpaque(true);
-        panelSolicitud.setBackground(new Color(20, 24, 48, 235));
+        panelSolicitud.setBackground(new Color(240, 230, 245));
         panelSolicitud.setBorder(BorderFactory.createEmptyBorder(10, 14, 10, 14));
 
         lblSolicitud.setFont(new Font("SansSerif", Font.BOLD, 15));
-        lblSolicitud.setForeground(Color.WHITE);
+        lblSolicitud.setForeground(new Color(40, 40, 40));
         lblSolicitud.setHorizontalAlignment(SwingConstants.LEFT);
         panelSolicitud.add(lblSolicitud, BorderLayout.CENTER);
 
@@ -295,8 +329,8 @@ public final class FrmSalaEspera extends JFrame implements Observador {
 
     /** Punto de color igual al que muestra la sala del invitado. */
     private static JPanel crearPuntoColor(int colorId) {
-        Color color = colorId >= 1 && colorId <= ColoresPerfil.cantidad()
-                ? ColoresPerfil.obtener(colorId)
+        Color color = colorId >= 1
+                ? ColoresCompartidos.obtener(colorId)
                 : new Color(180, 180, 185);
         JPanel punto = new JPanel() {
             @Override

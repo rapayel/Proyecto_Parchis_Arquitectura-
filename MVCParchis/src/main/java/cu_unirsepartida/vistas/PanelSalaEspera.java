@@ -47,7 +47,6 @@ public class PanelSalaEspera extends PanelTarjeta {
         btnRechazarInicio.addActionListener(e -> controlador.confirmarInicio(false));
         panelInicio = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 0));
         panelInicio.setOpaque(false);
-        panelInicio.add(crearEtiqueta("Provisional (CU Iniciar Partida):"));
         panelInicio.add(btnSolicitarInicio);
         panelInicio.add(btnAceptarInicio);
         panelInicio.add(btnRechazarInicio);
