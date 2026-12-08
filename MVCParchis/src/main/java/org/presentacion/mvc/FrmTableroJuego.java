@@ -104,10 +104,10 @@ public class FrmTableroJuego extends JFrame implements Observador {
                 panelesJugadores[i].setAvatar(
                         MainJuego.cargarAvatar(modelo.getAvatarJugador(idJugador)));
                 panelesJugadores[i].setColorJugador(
-                        ColoresPerfil.obtener(modelo.getColorJugador(idJugador)));
+                        ColoresCompartidos.obtener(modelo.getColorJugador(idJugador)));
                 panelTablero.setColorJugador(
                         idJugador,
-                        ColoresPerfil.obtener(modelo.getColorJugador(idJugador)));
+                        ColoresCompartidos.obtener(modelo.getColorJugador(idJugador)));
                 panelesJugadores[i].setVisible(i < modelo.getNumeroJugadores());
             }
         }

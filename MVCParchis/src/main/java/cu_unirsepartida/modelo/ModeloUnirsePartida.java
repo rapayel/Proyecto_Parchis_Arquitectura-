@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import javax.swing.Timer;
 import org.dtos.EstadoSalaDTO;
+import org.presentacion.mvc.ColoresPerfil;
 import org.presentacion.interfaces.IModeloLectura;
 import org.presentacion.interfaces.Observador;
 
@@ -342,6 +343,29 @@ public class ModeloUnirsePartida implements IModeloLecturaUnirse, Observador {
             }
         }
         return 1;
+    }
+
+    /** Elige el primer color libre de la paleta configurada en Configurar Colores. */
+    public int getColorLibre(List<Integer> candidatos) {
+        EstadoSalaDTO sala = getSala();
+        List<Integer> usados = new ArrayList<>();
+        if (sala != null) {
+            String[] nombres = sala.getNombres();
+            int[] colores = sala.getColores();
+            for (int i = 0; i < nombres.length; i++) {
+                if (nombres[i] != null) {
+                    usados.add(colores[i]);
+                }
+            }
+        }
+        if (candidatos != null) {
+            for (Integer color : candidatos) {
+                if (color != null && !usados.contains(color)) {
+                    return color;
+                }
+            }
+        }
+        return getColorLibre(ColoresPerfil.cantidad());
     }
 
     @Override

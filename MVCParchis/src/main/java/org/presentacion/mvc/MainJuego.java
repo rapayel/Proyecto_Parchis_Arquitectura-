@@ -7,12 +7,6 @@ import org.presentacion.mvc.paneles.PanelJugador;
 import org.presentacion.mvc.paneles.PanelTablero;
 
 public final class MainJuego {
-    private static final java.awt.Color[] COLORES_JUGADORES = {
-        ColoresPerfil.obtener(1),
-        ColoresPerfil.obtener(2),
-        ColoresPerfil.obtener(3),
-        ColoresPerfil.obtener(4)
-    };
 
     private MainJuego() {
     }
@@ -24,16 +18,22 @@ public final class MainJuego {
 //    }
 
     public static JFrame crearVentana(ControladorJuego controlador, ModeloJuego modelo) {
+        ColoresCompartidos.recargar();
+        java.awt.Color[] coloresJugadores = new java.awt.Color[4];
+        for (int i = 0; i < coloresJugadores.length; i++) {
+            coloresJugadores[i] = ColoresCompartidos.porPuesto(i + 1);
+        }
+
         PanelControles panelControles = new PanelControles(controlador);
-        PanelTablero panelTablero = new PanelTablero(COLORES_JUGADORES, 4, 1, 5);
-        PanelJugador[] panelesJugadores = new PanelJugador[COLORES_JUGADORES.length];
+        PanelTablero panelTablero = new PanelTablero(coloresJugadores, 4, 1, 5);
+        PanelJugador[] panelesJugadores = new PanelJugador[coloresJugadores.length];
         for (int i = 0; i < panelesJugadores.length; i++) {
             int numeroJugador = i + 1;
             panelesJugadores[i] = new PanelJugador(
                     numeroJugador,
                     "Jugador " + numeroJugador,
-                    cargarAvatar(numeroJugador),
-                    COLORES_JUGADORES[i]);
+                    cargarAvatar(modelo.getAvatarJugador(numeroJugador)),
+                    coloresJugadores[i]);
         }
 
         JFrame ventana = new FrmTableroJuego(

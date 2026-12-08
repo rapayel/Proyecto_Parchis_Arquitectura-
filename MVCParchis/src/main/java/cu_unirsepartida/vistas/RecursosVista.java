@@ -4,7 +4,7 @@ import java.awt.Color;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import javax.imageio.ImageIO;
-import org.presentacion.mvc.ColoresPerfil;
+import org.presentacion.mvc.ColoresCompartidos;
 import org.presentacion.mvc.MainJuego;
 
 /**
@@ -25,7 +25,7 @@ final class RecursosVista {
     }
 
     static Color color(int colorId) {
-        return colorId >= 1 && colorId <= ColoresPerfil.cantidad() ? ColoresPerfil.obtener(colorId) : COLOR_LUGAR_LIBRE;
+        return colorId >= 1 ? ColoresCompartidos.obtener(colorId) : COLOR_LUGAR_LIBRE;
     }
 
     static Color colorLugarLibre() {

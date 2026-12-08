@@ -12,7 +12,7 @@ import java.net.UnknownHostException;
 import java.util.function.Supplier;
 import javax.swing.SwingUtilities;
 import org.presentacion.interfaces.IInterpretadorCliente;
-import org.presentacion.mvc.ColoresPerfil;
+import org.presentacion.mvc.ColoresCompartidos;
 import org.presentacion.mvc.ControladorJuego;
 import org.presentacion.mvc.ModeloJuego;
 
@@ -128,7 +128,7 @@ public class ControladorUnirsePartida {
         try {
             modelo.prepararSolicitudUnirse();
             interpretador.solicitarUnirsePartida(
-                    actual.nombre(), actual.avatarId(), modelo.getColorLibre(ColoresPerfil.cantidad()));
+                    actual.nombre(), actual.avatarId(), modelo.getColorLibre(ColoresCompartidos.ids()));
         } catch (RuntimeException e) {
             modelo.avisar(e.getMessage());
         }
